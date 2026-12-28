@@ -650,7 +650,7 @@ const server = http.createServer(async (req, res) => {
 
     // 健康检查（供 systemd / Nginx 探活，不暴露隐私数据）
     if (pathname === '/api/health' && method === 'GET') {
-      sendJson(req, res, 200, { ok: true, service: 'life-dashboard', version: 'v1.1.2', time: Date.now() });
+      sendJson(req, res, 200, { ok: true, service: 'life-dashboard', version: 'v1.1.3', time: Date.now() });
       return;
     }
 

@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = 'v1.1.2';
+  const APP_VERSION = 'v1.1.3';
   const TOKEN_STORAGE_KEY = 'aura_dash_token_v1';
   const THEME_STORAGE_KEY = 'aura_dash_theme_v1';
 
@@ -290,7 +290,10 @@
     const weightChip = workout.latestWeight
       ? `<span class="stat-chip">⚖️ 体重 <strong class="tabular">${workout.latestWeight} kg</strong></span>`
       : '';
-    $('todayQuickChips').innerHTML = [workoutChip, financeChip, todoChip, weightChip].filter(Boolean).join('');
+    const coupleChip = snap.couple
+      ? `<a href="${escapeHtml(snap.couple.url || 'https://us.gtworkout.top')}" target="_blank" rel="noopener" class="stat-chip" style="text-decoration:none">💗 ${escapeHtml(snap.couple.spaceName || '朝夕')}${snap.couple.nextMeetup ? ` · 下次见面 <strong class="tabular">${snap.couple.nextMeetup.daysLeft}天</strong>` : snap.couple.togetherDays ? ` · 第 <strong class="tabular">${snap.couple.togetherDays}</strong> 天` : ''}</a>`
+      : '';
+    $('todayQuickChips').innerHTML = [workoutChip, financeChip, todoChip, weightChip, coupleChip].filter(Boolean).join('');
 
     // 2. 今日健身卡片
     renderTodayWorkoutCard(workout);

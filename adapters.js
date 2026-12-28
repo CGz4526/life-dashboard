@@ -638,7 +638,9 @@ async function buildDashboardSnapshot(config, options = {}) {
       workout: config.workoutAppUrl,
       finance: config.financeAppUrl,
       todo: config.todoAppUrl,
+      couple: 'https://us.gtworkout.top',
     },
+    couple: readCoupleSummary(),
     workout: {
       user: wData.user || { normalized_username: TARGET_USERNAME, display_name: '香布布' },
       todaySessions,
@@ -686,6 +688,36 @@ async function buildDashboardSnapshot(config, options = {}) {
   };
 }
 
+function readCoupleSummary() {
+  try {
+    const p = process.env.US_SPACE_STORE || '/var/www/us-space/data/store.json';
+    if (!fs.existsSync(p)) return null;
+    const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
+    const meta = raw.meta || {};
+    const todayStr = toDateStr(new Date());
+    const [ty, tm, td] = todayStr.split('-').map(Number);
+    const todayMs = Date.UTC(ty, tm - 1, td);
+    let togetherDays = null;
+    if (meta.togetherSince && /^\d{4}-\d{2}-\d{2}$/.test(meta.togetherSince)) {
+      const [sy, sm, sd] = meta.togetherSince.split('-').map(Number);
+      togetherDays = Math.max(1, Math.round((todayMs - Date.UTC(sy, sm - 1, sd)) / 86400000) + 1);
+    }
+    let nextMeetup = null;
+    if (meta.nextMeetupDate && meta.nextMeetupDate >= todayStr) {
+      const [my, mm, md] = meta.nextMeetupDate.split('-').map(Number);
+      nextMeetup = { date: meta.nextMeetupDate, city: meta.nextMeetupCity || '', daysLeft: Math.round((Date.UTC(my, mm - 1, md) - todayMs) / 86400000) };
+    }
+    return {
+      spaceName: meta.spaceName || '朝夕',
+      togetherDays,
+      nextMeetup,
+      url: 'https://us.gtworkout.top',
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
 module.exports = {
   FINANCE_CATEGORIES,
   TODO_TAGS,
@@ -694,4 +726,5 @@ module.exports = {
   addDays,
   getMondayStr,
   buildDashboardSnapshot,
+  readCoupleSummary,
 };
