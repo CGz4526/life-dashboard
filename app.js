@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = 'v1.1.0';
+  const APP_VERSION = 'v1.1.1';
   const TOKEN_STORAGE_KEY = 'aura_dash_token_v1';
   const THEME_STORAGE_KEY = 'aura_dash_theme_v1';
 
@@ -192,6 +192,14 @@
   function showLockScreen(visible) {
     $('lockOverlay').classList.toggle('hidden', !visible);
     if (visible) setTimeout(() => $('lockInput').focus(), 60);
+  }
+
+  if ($('lockEyeBtn') && $('lockInput')) {
+    $('lockEyeBtn').addEventListener('click', () => {
+      const hidden = $('lockInput').type === 'password';
+      $('lockInput').type = hidden ? 'text' : 'password';
+      $('lockEyeBtn').textContent = hidden ? '隐藏' : '显示';
+    });
   }
 
   $('lockForm').addEventListener('submit', async (e) => {

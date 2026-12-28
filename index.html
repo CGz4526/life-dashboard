@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="stylesheet" href="/styles.css?v=110" />
+  <link rel="stylesheet" href="/styles.css?v=111" />
 </head>
 <body>
   <!-- Calendar Floating Tooltip -->
@@ -21,18 +21,50 @@
   <!-- Toast Pill -->
   <div id="toastPill" class="toast-pill rb-glass-surface"></div>
 
-  <!-- Unified Account Lock Overlay -->
+  <!-- Unified Account Full-Screen Auth Overlay -->
   <div id="lockOverlay" class="lock-overlay hidden">
-    <div class="lock-card rb-glass-surface">
-      <img src="/icons/icon-192.png" alt="Icon" style="width:64px;height:64px;border-radius:16px;border:1px solid var(--glass-border-strong)" />
-      <h2 style="margin:14px 0 6px;font-size:1.22rem;letter-spacing:-0.02em">登录个人生活总控台</h2>
-      <p style="margin:0 0 14px;font-size:0.81rem;color:var(--ink-2)">四应用统一账号 · 一次登录畅通全站</p>
-      <form id="lockForm">
-        <input id="lockUsername" type="text" class="lock-input" style="margin:0 0 10px" placeholder="用户名（如 cangyue）" autocomplete="username" value="cangyue" required />
-        <input id="lockInput" type="password" class="lock-input" style="margin:0 0 10px" placeholder="输入统一账号密码…" autocomplete="current-password" required />
-        <div id="lockError" style="color:var(--danger);font-size:0.78rem;min-height:18px;margin-bottom:8px"></div>
-        <button type="submit" class="btn-primary" style="width:100%;padding:11px 18px">登录进入</button>
-      </form>
+    <div class="auth-shell">
+      <div class="auth-brand-pane">
+        <div class="auth-brand-top">
+          <img src="/icons/icon-192.png" alt="生活总控" class="auth-logo" />
+          <span class="auth-eyebrow mono">AURA SANCTUARY · v1.1.1</span>
+        </div>
+        <h2 class="auth-brand-title">个人生活总控台</h2>
+        <p class="auth-brand-desc">汇聚健身训练、随手记账与念记待办的跨端空间。登录一次，同域服务免密互通。</p>
+        <div class="auth-ecosystem">
+          <span class="auth-eco-pill is-current">🌌 总控台</span>
+          <span class="auth-eco-pill">🏋️ 健身</span>
+          <span class="auth-eco-pill">🪙 随手记</span>
+          <span class="auth-eco-pill">⚡ 念记</span>
+        </div>
+      </div>
+
+      <div class="auth-form-pane">
+        <div class="auth-form-head">
+          <h3>欢迎回来</h3>
+          <p>请使用四应用统一账号登录</p>
+        </div>
+        <form id="lockForm" class="auth-form">
+          <div class="auth-field">
+            <label for="lockUsername">用户名</label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon" aria-hidden="true">👤</span>
+              <input id="lockUsername" type="text" class="auth-input" placeholder="输入用户名（如 cangyue）" autocomplete="username" value="cangyue" required />
+            </div>
+          </div>
+          <div class="auth-field">
+            <label for="lockInput">密码</label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon" aria-hidden="true">🔒</span>
+              <input id="lockInput" type="password" class="auth-input" placeholder="输入统一账号密码" autocomplete="current-password" required />
+              <button type="button" id="lockEyeBtn" class="auth-eye-btn" aria-label="显示或隐藏密码">显示</button>
+            </div>
+          </div>
+          <div id="lockError" class="auth-error" role="alert"></div>
+          <button type="submit" class="btn-primary auth-submit-btn">登录进入总控台</button>
+        </form>
+        <div class="auth-footnote">登录态在 *.gtworkout.top 下自动安全保持</div>
+      </div>
     </div>
   </div>
 
@@ -43,7 +75,7 @@
       <div class="brand-meta">
         <div class="brand-title-row">
           <span class="brand-name">生活总控</span>
-          <span class="version-pill mono">v1.1.0</span>
+          <span class="version-pill mono">v1.1.1</span>
         </div>
         <span class="brand-date">Aura Sanctuary</span>
       </div>
@@ -89,7 +121,7 @@
         <div class="brand-meta">
           <div class="brand-title-row">
             <span class="brand-name">生活总控</span>
-            <span id="appVersionBadge" class="version-pill mono">v1.1.0</span>
+            <span id="appVersionBadge" class="version-pill mono">v1.1.1</span>
             <span id="syncPill" class="live-pill"><span class="live-dot"></span><span id="syncText">同步中</span></span>
           </div>
           <span id="todayMeta" class="brand-date mono">----.--.--</span>
@@ -352,8 +384,8 @@
     <div id="drawerBody" class="drawer-body"></div>
   </aside>
 
-  <script src="/reactbits.js?v=110"></script>
-  <script src="/account-ui.js?v=110"></script>
-  <script src="/app.js?v=110"></script>
+  <script src="/reactbits.js?v=111"></script>
+  <script src="/account-ui.js?v=111"></script>
+  <script src="/app.js?v=111"></script>
 </body>
 </html>
