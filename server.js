@@ -263,58 +263,44 @@ function saveReviewsStore(reviews) {
 }
 
 function buildLocalStructuredReview(snapshot, kind = 'weekly') {
-  const isMonthly = kind === 'monthly';
-  const periodLabel = isMonthly ? `${snapshot.finance.monthPrefix} 月度复盘` : `本周生活脉搏复盘`;
   const w = snapshot.workout;
   const f = snapshot.finance;
   const t = snapshot.todo;
-  const p = snapshot.pulse;
 
-  const topCatText = f.categories.length > 0
-    ? f.categories.slice(0, 3).map((c) => `${c.emoji}${c.name} ¥${c.amount}`).join(' · ')
-    : '暂无分类消费记录';
+  const topCatText =
+    f.categories.length > 0
+      ? f.categories.slice(0, 3).map((c) => `${c.emoji}${c.name} ¥${c.amount}`).join(' · ')
+      : '暂无分类消费记录';
 
-  const topPartsText = w.bodyParts.length > 0
-    ? w.bodyParts.slice(0, 3).map((b) => `${b.body_part}(${b.sets_count}组)`).join('、')
-    : '全身均衡激活';
-
-  const tone =
-    p.score >= 82
-      ? '三域同频共振，自律节奏非常稳健。'
-      : p.score >= 65
-        ? '整体推进平稳，局部留有从容微调的空间。'
-        : '近期节奏偏紧或略有断档，适合用最小行动重新找回手感。';
+  const topPartsText =
+    w.bodyParts.length > 0
+      ? w.bodyParts.slice(0, 3).map((b) => `${b.body_part}(${b.sets_count}组)`).join('、')
+      : '暂无部位记录';
 
   const alerts = [];
-  if (w.weekSessions < Math.ceil(w.weeklyGoal * 0.6)) {
-    alerts.push(`本周训练完成 **${w.weekSessions}/${w.weeklyGoal} 次**，距离目标还差 ${Math.max(1, w.weeklyGoal - w.weekSessions)} 次打卡。`);
-  }
-  if (f.budgetUsedPct > 85) {
-    alerts.push(`本月支出已达预算的 **${f.budgetUsedPct}%**（¥${f.monthSpent} / ¥${f.budget}），接下来可适当收敛非刚需开销。`);
+  if (w.weekSessions === 0) {
+    alerts.push('本周还没有正式训练记录，可以挑今天或明天安排一次恢复性训练。');
   }
   if (t.overdueCount > 0) {
-    alerts.push(`念记中仍有 **${t.overdueCount} 项逾期事项** 待清理，建议拆小或重新排期。`);
+    alerts.push(`念记中仍有 **${t.overdueCount} 项逾期事项** 待处理，建议优先收尾或改期。`);
   }
   if (alerts.length === 0) {
-    alerts.push('训练频次、消费水位与待办清空率均处于舒适区间，没有明显异常波动。');
+    alerts.push('训练、日常记账与待办推进节奏平稳。');
   }
 
   return [
-    `### 一句话定调`,
-    `**综合生活脉搏 ${p.score} 分** —— ${tone}`,
+    `### 本期概览`,
+    `- **健身**：本周已练 **${w.weekSessions} 次**（${w.weekMinutes} 分钟），本月累计 **${w.monthSessions} 次**，主要覆盖 **${topPartsText}**。`,
+    `- **随手记**：今日消费 **¥${f.todaySpent}**，本周 **¥${f.weekSpent}**，本月累计 **¥${f.monthSpent}**（日均 ¥${f.dailyAvgMonth}），主要支出：${topCatText}。`,
+    `- **念记 Todo**：当前未完成 **${t.pendingCount} 项**，本周已完成 **${t.weekDoneCount} 项**。`,
     ``,
-    `### 三域高光亮点`,
-    `- **健身 (${w.currentUser.display_name})**：本周完成 **${w.weekSessions} 次**（${w.weekMinutes} 分钟），本月累计 **${w.monthSessions} 次**（力量 ${w.strengthMonth} / 有氧 ${w.aerobicMonth}），重点覆盖 **${topPartsText}**。`,
-    `- **随手记财务**：本月累计支出 **¥${f.monthSpent}**（日均 ¥${f.dailyAvgMonth}，预算使用率 **${f.budgetUsedPct}%**），主要流向：${topCatText}。`,
-    `- **念记专注力**：本周已完成 **${t.weekDoneCount} 项**，总完成率 **${t.overallCompletionPct}%**，当前活跃连续自律 **${p.currentStreak} 天**。`,
-    ``,
-    `### 需要留意的波动`,
+    `### 重点提醒`,
     ...alerts.map((a) => `- ${a}`),
     ``,
-    `### 下阶段 3 条可执行微调`,
-    `1. **训练排期**：${w.daysSinceLastWorkout !== null && w.daysSinceLastWorkout >= 3 ? `距上次训练已过 ${w.daysSinceLastWorkout} 天，今天或明天安排一次 40 分钟核心训练恢复状态。` : `保持每周 ${w.weeklyGoal} 次节奏，下一次可优先补强练得较少的肌群。`}`,
-    `2. **消费节律**：日均参考线控制在 **¥${Math.max(40, Math.round((f.budget - f.monthSpent) / Math.max(1, 30 - Number(snapshot.today.slice(8, 10)) + 1)))}/天** 以内，大额支出前先丢进念记「清单」冷静 24 小时。`,
-    `3. **待办减负**：优先处理今日焦点队列前 **${Math.min(3, Math.max(1, t.focusQueue.length))} 件事**，把逾期事项清零。`,
+    `### 下一步建议`,
+    `1. **健身**：下次训练可优先安排近期练得较少的肌群，保持每周稳定打卡。`,
+    `2. **记账**：保持随手记录当日开销，月末回顾大额分类。`,
+    `3. **待办**：优先清理当前未完成列表前 **${Math.min(3, Math.max(1, t.pendingCount))} 件事**。`,
   ].join('\n');
 }
 
@@ -387,33 +373,26 @@ function callChatCompletionApi(promptSummaryJson, kind) {
   });
 }
 
-async function generateReview({ kind = 'weekly', user = CONFIG.workoutPrimaryUser, trigger = 'manual' } = {}) {
-  const snapshot = await buildDashboardSnapshot(CONFIG, { user, range: kind === 'monthly' ? '30d' : '7d', forceRefresh: true });
+async function generateReview({ kind = 'weekly', trigger = 'manual' } = {}) {
+  const snapshot = await buildDashboardSnapshot(CONFIG, { range: kind === 'monthly' ? '30d' : '7d', forceRefresh: true });
   const summaryPayload = {
     date: snapshot.today,
-    pulseScore: snapshot.pulse.score,
-    currentStreakDays: snapshot.pulse.currentStreak,
     workout: {
-      user: snapshot.workout.currentUser.display_name,
-      weeklyGoal: snapshot.workout.weeklyGoal,
+      user: snapshot.workout.user.display_name,
+      todaySessions: snapshot.workout.todaySessions.length,
       weekSessions: snapshot.workout.weekSessions,
       weekMinutes: snapshot.workout.weekMinutes,
       monthSessions: snapshot.workout.monthSessions,
       monthMinutes: snapshot.workout.monthMinutes,
-      strengthMonth: snapshot.workout.strengthMonth,
-      aerobicMonth: snapshot.workout.aerobicMonth,
-      daysSinceLastWorkout: snapshot.workout.daysSinceLastWorkout,
       latestWeight: snapshot.workout.latestWeight,
       weightDelta: snapshot.workout.weightDelta,
       topBodyParts: snapshot.workout.bodyParts.slice(0, 4),
     },
     finance: {
-      monthSpent: snapshot.finance.monthSpent,
+      todaySpent: snapshot.finance.todaySpent,
       weekSpent: snapshot.finance.weekSpent,
+      monthSpent: snapshot.finance.monthSpent,
       dailyAvgMonth: snapshot.finance.dailyAvgMonth,
-      budget: snapshot.finance.budget,
-      budgetUsedPct: snapshot.finance.budgetUsedPct,
-      momDeltaPct: snapshot.finance.momDeltaPct,
       topCategories: snapshot.finance.categories.slice(0, 4),
     },
     todo: {
@@ -421,32 +400,29 @@ async function generateReview({ kind = 'weekly', user = CONFIG.workoutPrimaryUse
       overdueCount: snapshot.todo.overdueCount,
       dueTodayCount: snapshot.todo.dueTodayCount,
       weekDoneCount: snapshot.todo.weekDoneCount,
-      overallCompletionPct: snapshot.todo.overallCompletionPct,
     },
   };
 
   const aiMarkdown = await callChatCompletionApi(summaryPayload, kind);
   const markdown = aiMarkdown || buildLocalStructuredReview(snapshot, kind);
-  const engine = aiMarkdown ? `AI · ${CONFIG.aiModel}` : 'Aura 本地结构化引擎';
+  const engine = aiMarkdown ? `AI · ${CONFIG.aiModel}` : '本地复盘';
 
   const reviewItem = {
     id: `rev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     kind: kind === 'monthly' ? 'monthly' : 'weekly',
     title:
       kind === 'monthly'
-        ? `${snapshot.finance.monthPrefix} 月度全域复盘`
+        ? `${snapshot.finance.monthPrefix} 月度复盘`
         : `${getMondayStr(snapshot.today)} ~ ${snapshot.today} 周度复盘`,
     createdAt: Date.now(),
     date: snapshot.today,
-    user: snapshot.workout.currentUser.display_name,
-    pulseScore: snapshot.pulse.score,
+    user: snapshot.workout.user.display_name,
     engine,
     trigger,
     metrics: {
       weekSessions: snapshot.workout.weekSessions,
       monthSpent: snapshot.finance.monthSpent,
       weekDoneCount: snapshot.todo.weekDoneCount,
-      streak: snapshot.pulse.currentStreak,
     },
     markdown,
   };
@@ -459,7 +435,7 @@ async function generateReview({ kind = 'weekly', user = CONFIG.workoutPrimaryUse
   if (pushState.reviewPushEnabled) {
     await broadcastWebPush({
       title: `✨ ${reviewItem.title}已生成`,
-      body: `生活脉搏 ${reviewItem.pulseScore} 分 · 本周训练 ${snapshot.workout.weekSessions} 次 · 本月支出 ¥${snapshot.finance.monthSpent}`,
+      body: `本周训练 ${snapshot.workout.weekSessions} 次 · 本月支出 ¥${snapshot.finance.monthSpent} · 未完待办 ${snapshot.todo.pendingCount} 项`,
       url: '/?tab=reviews',
       tag: `aura-review-${reviewItem.kind}`,
     });
@@ -505,17 +481,18 @@ async function runBackgroundTick() {
 
       const subs = loadPushSubs();
       if (subs.length > 0) {
-        const snap = await buildDashboardSnapshot(CONFIG, {
-          user: CONFIG.workoutPrimaryUser,
-          range: '7d',
-        });
+        const snap = await buildDashboardSnapshot(CONFIG, { range: '7d' });
+        const workoutPart =
+          snap.workout.todaySessions.length > 0
+            ? `今日已练 ${snap.workout.todayMinutes} 分钟`
+            : '今日未训练';
         const overduePart =
           state.overdueAlertEnabled && snap.todo.overdueCount > 0
-            ? ` · ⚠️ ${snap.todo.overdueCount} 项待办逾期`
-            : ` · 待办待处理 ${snap.todo.pendingCount} 项`;
+            ? ` · ⚠️ ${snap.todo.overdueCount} 项逾期`
+            : ` · 未完待办 ${snap.todo.pendingCount} 项`;
         await broadcastWebPush({
-          title: `🌌 今日生活脉搏 ${snap.pulse.score} 分`,
-          body: `本周已练 ${snap.workout.weekSessions}/${snap.workout.weeklyGoal} 次 · 今日消费 ¥${snap.finance.todaySpent}${overduePart}`,
+          title: `📋 今日小结 · 支出 ¥${snap.finance.todaySpent}`,
+          body: `${workoutPart}${overduePart}`,
           url: '/',
           tag: `aura-daily-${todayStr}`,
         });
@@ -728,12 +705,11 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      // 1. 核心总览快照
+      // 1. 核心总览快照（固定 cangyue）
       if (pathname === '/api/dashboard' && method === 'GET') {
-        const user = urlObj.searchParams.get('user') || CONFIG.workoutPrimaryUser;
         const range = urlObj.searchParams.get('range') || '30d';
         const forceRefresh = urlObj.searchParams.get('refresh') === '1';
-        const snapshot = await buildDashboardSnapshot(CONFIG, { user, range, forceRefresh });
+        const snapshot = await buildDashboardSnapshot(CONFIG, { range, forceRefresh });
         const reviews = loadReviewsStore();
         sendJson(req, res, 200, {
           ...snapshot,
@@ -759,8 +735,7 @@ const server = http.createServer(async (req, res) => {
       if (pathname === '/api/reviews/generate' && method === 'POST') {
         const body = await readBodyJson(req);
         const kind = body.kind === 'monthly' ? 'monthly' : 'weekly';
-        const user = body.user || CONFIG.workoutPrimaryUser;
-        const review = await generateReview({ kind, user, trigger: 'manual' });
+        const review = await generateReview({ kind, trigger: 'manual' });
         sendJson(req, res, 200, { ok: true, review });
         return;
       }
@@ -835,13 +810,14 @@ const server = http.createServer(async (req, res) => {
 
       // 8. 一键发送原生测试弹窗通知
       if (pathname === '/api/push/test' && method === 'POST') {
-        const snap = await buildDashboardSnapshot(CONFIG, {
-          user: CONFIG.workoutPrimaryUser,
-          range: '7d',
-        });
+        const snap = await buildDashboardSnapshot(CONFIG, { range: '7d' });
+        const workoutPart =
+          snap.workout.todaySessions.length > 0
+            ? `今日训练 ${snap.workout.todayMinutes} 分钟`
+            : '今日暂未训练';
         const result = await broadcastWebPush({
-          title: '🌌 Aura 生活总控台 · 推送已就绪',
-          body: `当前生活脉搏 ${snap.pulse.score} 分 · 本周已练 ${snap.workout.weekSessions} 次 · 本月支出 ¥${snap.finance.monthSpent}`,
+          title: '🔔 生活总控台 · 推送已就绪',
+          body: `${workoutPart} · 今日支出 ¥${snap.finance.todaySpent} · 未完待办 ${snap.todo.pendingCount} 项`,
           url: '/',
           tag: 'aura-test-notification',
         });

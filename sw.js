@@ -3,7 +3,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'aura-sanctuary-v2';
+const CACHE_NAME = 'aura-sanctuary-v3';
 const SHELL_ASSETS = [
   '/',
   '/index.html',

@@ -1,17 +1,15 @@
 /**
- * Aura Sanctuary · 个人生活总控台前端主控逻辑 (iOS Mobile-First 纯色版)
+ * 个人生活总控台前端逻辑 — 聚焦「今日训练 · 今日记账 · 当前未完成 Todo」（固定 cangyue 账号）
  */
 (function () {
   'use strict';
 
   const TOKEN_STORAGE_KEY = 'aura_dash_token_v1';
   const THEME_STORAGE_KEY = 'aura_dash_theme_v1';
-  const USER_STORAGE_KEY = 'aura_dash_user_v1';
 
   const state = {
     token: localStorage.getItem(TOKEN_STORAGE_KEY) || '',
     theme: localStorage.getItem(THEME_STORAGE_KEY) || 'dark',
-    user: localStorage.getItem(USER_STORAGE_KEY) || 'cangyue',
     range: '30d',
     chartMode: 'dual', // 'dual' | 'weight' | 'cats'
     activeTab: 'overview', // 'overview' | 'reviews' | 'push'
@@ -25,11 +23,10 @@
   const $ = (id) => document.getElementById(id);
 
   window.ReactBits.initMagicBento(document);
-  window.ReactBits.bindTiltedCards(document);
   window.ReactBits.initDock($('floatingDock'));
   window.ReactBits.initClickSpark();
 
-  // ---------- Pure Solid Theme Handling ----------
+  // ---------- 纯色深浅主题切换 ----------
   function applyTheme(theme) {
     state.theme = theme === 'light' ? 'light' : 'dark';
     localStorage.setItem(THEME_STORAGE_KEY, state.theme);
@@ -45,14 +42,14 @@
     if (state.snapshot) renderChart();
   });
 
-  // ---------- Toast & Helpers ----------
+  // ---------- 基础工具 ----------
   let toastTimer = null;
   function showToast(msg) {
     const el = $('toastPill');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
   }
 
   function escapeHtml(str) {
@@ -118,7 +115,7 @@
     return html.join('');
   }
 
-  // ---------- API Fetch Wrapper ----------
+  // ---------- API 请求与密码锁 ----------
   async function apiFetch(url, options = {}) {
     const headers = { ...(options.headers || {}) };
     if (state.token) {
@@ -140,12 +137,9 @@
     return data;
   }
 
-  // ---------- Lock Screen ----------
   function showLockScreen(visible) {
     $('lockOverlay').classList.toggle('hidden', !visible);
-    if (visible) {
-      setTimeout(() => $('lockInput').focus(), 60);
-    }
+    if (visible) setTimeout(() => $('lockInput').focus(), 60);
   }
 
   $('lockForm').addEventListener('submit', async (e) => {
@@ -176,12 +170,6 @@
     }
   });
 
-  function setRingProgress(circleEl, circumference, pct) {
-    const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
-    const offset = circumference * (1 - clamped / 100);
-    circleEl.style.strokeDashoffset = offset.toFixed(2);
-  }
-
   function getTimeGreeting() {
     const h = new Date().getHours();
     if (h < 6) return '夜深了';
@@ -191,294 +179,233 @@
     return '晚上好';
   }
 
-  function getIsoWeek(dateStr) {
-    const [y, m, d] = dateStr.split('-').map(Number);
-    const dt = new Date(Date.UTC(y, m - 1, d));
-    const dayNum = dt.getUTCDay() || 7;
-    dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
-    const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
-    return Math.ceil(((dt - yearStart) / 86400000 + 1) / 7);
-  }
-
-  function renderUserPillNav(users, currentUsername) {
-    const nav = $('userPillNav');
-    if (!Array.isArray(users) || users.length <= 1) {
-      nav.classList.add('hidden');
-      return;
-    }
-    nav.classList.remove('hidden');
-    const keySig = users.map((u) => u.normalized_username).join(',');
-    if (nav.dataset.sig !== keySig) {
-      nav.dataset.sig = keySig;
-      nav.innerHTML = '<div class="rb-pill-indicator"></div>';
-      users.forEach((u) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'rb-pill-btn';
-        btn.dataset.user = u.normalized_username;
-        btn.textContent = u.display_name || u.normalized_username;
-        btn.addEventListener('click', () => {
-          if (state.user === u.normalized_username) return;
-          state.user = u.normalized_username;
-          localStorage.setItem(USER_STORAGE_KEY, state.user);
-          loadDashboard(false);
-        });
-        nav.appendChild(btn);
-      });
-    }
-    Array.from(nav.querySelectorAll('.rb-pill-btn')).forEach((b) => {
-      b.classList.toggle('active', b.dataset.user === currentUsername);
-    });
-    requestAnimationFrame(() => window.ReactBits.syncPillNav(nav));
-  }
-
-  // ---------- Main Overview Renderer ----------
+  // ---------- 核心渲染：今日三应用完成与待办详情 ----------
   function renderDashboard(snap) {
     state.snapshot = snap;
-    const { pulse, workout, finance, todo, links } = snap;
+    const { workout, finance, todo, links } = snap;
 
     const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
     const [yy, mm, dd] = snap.today.split('-').map(Number);
     const wkDay = weekdays[new Date(yy, mm - 1, dd).getDay()];
-    $('todayMeta').textContent = `${snap.today.replace(/-/g, '.')} · ${wkDay} · WK${getIsoWeek(snap.today)}`;
+    $('todayMeta').textContent = `${yy}年${mm}月${dd}日 · ${wkDay}`;
 
     const syncPill = $('syncPill');
     if (snap.isAnyMock) {
       syncPill.classList.add('mock');
-      $('syncText').textContent = 'MOCK';
+      $('syncText').textContent = '演示';
     } else {
       syncPill.classList.remove('mock');
-      $('syncText').textContent = '实时';
+      $('syncText').textContent = '已同步';
     }
 
     if (links) {
-      $('portalWorkout').href = links.workout;
-      $('portalFinance').href = links.finance;
-      $('portalTodo').href = links.todo;
-      $('todoJumpMini').href = links.todo;
+      $('jumpWorkoutTop').href = links.workout;
+      $('jumpFinanceTop').href = links.finance;
+      $('jumpTodoTop').href = links.todo;
     }
 
-    renderUserPillNav(workout.users, workout.currentUser.normalized_username);
-
-    const displayName = workout.currentUser.display_name || workout.currentUser.normalized_username;
-    const pulseMood =
-      pulse.score >= 82
-        ? '三域节律高度同频'
-        : pulse.score >= 65
-          ? '生活正在稳步向前'
-          : '蓄力调整，随时重启节奏';
+    // 1. 顶部问候与今日一句话速览标签
+    const displayName = workout.user?.display_name || '香布布';
     window.ReactBits.blurText(
       $('heroGreeting'),
-      `${getTimeGreeting()}，${displayName} · ${pulseMood}`,
-      { by: 'words', delay: 55 }
+      `${getTimeGreeting()}，${displayName}`,
+      { by: 'words', delay: 45 }
     );
 
-    const narrativeParts = [
-      `本周训练 ${workout.weekSessions}/${workout.weeklyGoal} 次（${workout.weekMinutes} 分钟）`,
-      `本月支出 ¥${formatMoney(finance.monthSpent)}（预算 ${finance.budgetUsedPct}%）`,
-      todo.overdueCount > 0
-        ? `念记有 ${todo.overdueCount} 项逾期与 ${todo.pendingCount} 项待办。`
-        : `念记零逾期，剩余 ${todo.pendingCount} 项待办。`,
-    ];
-    $('heroNarrative').textContent = narrativeParts.join('，');
+    const workoutChip =
+      workout.todaySessions.length > 0
+        ? `<span class="stat-chip">🏋️ 今日已练 <strong class="tabular">${workout.todayMinutes} 分钟</strong></span>`
+        : `<span class="stat-chip">🏋️ 今日暂未训练</span>`;
+    const financeChip = `<span class="stat-chip">🪙 今日记账 <strong class="tabular">¥${formatMoney(finance.todaySpent)}</strong> (${finance.todayCount}笔)</span>`;
+    const todoChip = `<span class="stat-chip">⚡ 未完待办 <strong class="tabular">${todo.pendingCount} 项</strong></span>`;
+    const weightChip = workout.latestWeight
+      ? `<span class="stat-chip">⚖️ 体重 <strong class="tabular">${workout.latestWeight} kg</strong></span>`
+      : '';
+    $('todayQuickChips').innerHTML = [workoutChip, financeChip, todoChip, weightChip].filter(Boolean).join('');
 
-    const chips = [
-      `<span class="stat-chip">🔥 连胜 <strong class="tabular">${pulse.currentStreak} 天</strong></span>`,
-      `<span class="stat-chip">📅 年活跃 <strong class="tabular">${pulse.activeDaysYear} 天</strong></span>`,
-    ];
-    if (workout.latestWeight) {
-      const sign = workout.weightDelta > 0 ? `+${workout.weightDelta}` : `${workout.weightDelta}`;
-      chips.push(
-        `<span class="stat-chip">⚖️ <strong class="tabular">${workout.latestWeight} kg</strong> (${sign})</span>`
-      );
-    }
-    if (workout.moods && workout.moods.length > 0) {
-      const m = workout.moods[0];
-      chips.push(
-        `<span class="stat-chip">${escapeHtml(m.mood_emoji)} ${escapeHtml(m.display_name)}${m.mood_text ? ` · ${escapeHtml(m.mood_text)}` : ''}</span>`
-      );
-    }
-    $('heroChips').innerHTML = chips.join('');
+    // 2. 今日健身卡片
+    renderTodayWorkoutCard(workout);
 
-    // Concentric Trinity Rings (200x200 viewBox: r=85 -> 534.07, r=68 -> 427.26, r=51 -> 320.44)
-    setRingProgress($('ringFit'), 534.07, pulse.rings.workout);
-    setRingProgress($('ringFin'), 427.26, pulse.rings.finance);
-    setRingProgress($('ringTodo'), 320.44, pulse.rings.todo);
-    window.ReactBits.countUp($('pulseScoreNum'), pulse.score, { decimals: 0 });
-    window.ReactBits.countUp($('legendFitPct'), pulse.rings.workout, { suffix: '%', decimals: 0 });
-    window.ReactBits.countUp($('legendFinPct'), pulse.rings.finance, { suffix: '%', decimals: 0 });
-    window.ReactBits.countUp($('legendTodoPct'), pulse.rings.todo, { suffix: '%', decimals: 0 });
+    // 3. 今日随手记卡片
+    renderTodayFinanceCard(finance);
 
-    // KPI 1: Workout
-    $('fitUserLabel').textContent = displayName;
-    window.ReactBits.countUp($('kpiFitWeek'), workout.weekSessions, { decimals: 0 });
-    $('kpiFitGoal').textContent = workout.weeklyGoal;
-    $('kpiFitBadge').textContent =
-      workout.daysSinceLastWorkout === 0
-        ? '今日已练 ✓'
-        : workout.daysSinceLastWorkout !== null
-          ? `间隔 ${workout.daysSinceLastWorkout} 天`
-          : '准备开练';
-    $('kpiFitSub').textContent = `本周 ${workout.weekMinutes} 分钟 · 本月 ${workout.monthSessions} 次 (${workout.monthMinutes} min)`;
-    $('barFit').style.width = `${Math.min(100, Math.round((workout.weekSessions / workout.weeklyGoal) * 100))}%`;
-    $('kpiFitFootLeft').textContent = `力量 ${workout.strengthMonth} · 有氧 ${workout.aerobicMonth}`;
-    $('kpiFitFootRight').textContent =
-      workout.distanceMonthKm > 0 ? `${workout.distanceMonthKm} km` : `${snap.range} ${workout.rangeSessionsCount}练`;
+    // 4. 当前未完成念记 Todo 卡片
+    renderPendingTodosCard(todo);
 
-    // KPI 2: Finance
-    window.ReactBits.countUp($('kpiFinMonth'), finance.monthSpent, {
-      prefix: '¥',
-      decimals: Number.isInteger(finance.monthSpent) ? 0 : 1,
-    });
-    const finBadge = $('kpiFinBadge');
-    finBadge.textContent = `预算 ${finance.budgetUsedPct}%`;
-    finBadge.className = `kpi-badge ${finance.budgetUsedPct > 95 ? 'badge-danger' : 'badge-fin'}`;
-    const momStr =
-      finance.momDeltaPct !== null
-        ? ` · 环比 ${finance.momDeltaPct > 0 ? '+' : ''}${finance.momDeltaPct}%`
-        : '';
-    $('kpiFinSub').textContent = `今日 ¥${formatMoney(finance.todaySpent)} · 日均 ¥${formatMoney(finance.dailyAvgMonth)}${momStr}`;
-    $('barFin').style.width = `${Math.min(100, finance.budgetUsedPct)}%`;
-    $('kpiFinFootLeft').textContent = `${finance.hasExplicitBudget ? '月预算' : '参考预算'} ¥${formatMoney(finance.budget)}`;
-    $('kpiFinFootRight').textContent = `本月 ${finance.monthCount} 笔`;
-
-    // KPI 3: Todo
-    window.ReactBits.countUp($('kpiTodoOpen'), todo.pendingCount, { decimals: 0 });
-    const todoBadge = $('kpiTodoBadge');
-    if (todo.overdueCount > 0) {
-      todoBadge.textContent = `逾期 ${todo.overdueCount} 项`;
-      todoBadge.className = 'kpi-badge badge-danger';
-    } else {
-      todoBadge.textContent = `完成率 ${todo.overallCompletionPct}%`;
-      todoBadge.className = 'kpi-badge badge-todo';
-    }
-    $('kpiTodoSub').textContent = `本周完成 ${todo.weekDoneCount} 项 · 置顶 ${todo.pinnedCount} 项`;
-    $('barTodo').style.width = `${Math.min(100, todo.overallCompletionPct)}%`;
-    $('kpiTodoFootLeft').textContent = `今日到期 ${todo.dueTodayCount} 项`;
-    $('kpiTodoFootRight').textContent = `已归档 ${todo.completedCount} 项`;
-
-    renderHeatmap(snap.heatmap, pulse);
-    renderFocusQueue(todo.focusQueue);
+    // 5. 近期趋势图、AI 复盘、年度打卡日历
     renderChart();
     renderHomeReviewBox(snap.latestReview);
+    renderHeatmap(snap.heatmap);
   }
 
-  // ---------- 365-Day Heatmap ----------
-  function renderHeatmap(days, pulse) {
-    $('hmSummaryBadge').textContent = `活跃 ${pulse.activeDaysYear} 天 · 连胜 ${pulse.bestStreak} 天`;
-    const grid = $('heatmapGrid');
-    if (!Array.isArray(days) || days.length === 0) {
-      grid.innerHTML = '';
-      return;
-    }
+  function renderTodayWorkoutCard(workout) {
+    $('todayWorkoutSub').textContent = `本周已练 ${workout.weekSessions} 次 · 本月 ${workout.monthSessions} 次`;
 
-    const [y0, m0, d0] = days[0].date.split('-').map(Number);
-    const firstDow = (new Date(y0, m0 - 1, d0).getDay() + 6) % 7;
-    const cellsHtml = [];
-    for (let pad = 0; pad < firstDow; pad++) {
-      cellsHtml.push('<span style="width:12px;height:12px"></span>');
-    }
-    days.forEach((d, idx) => {
-      const cls = d.level > 0 ? `hm-cell hm-l${d.level}` : 'hm-cell';
-      cellsHtml.push(`<span class="${cls}" data-hmidx="${idx}"></span>`);
-    });
-    grid.innerHTML = cellsHtml.join('');
+    if (workout.todaySessions && workout.todaySessions.length > 0) {
+      $('todayWorkoutHeadline').textContent = `已练 ${workout.todaySessions.length} 场 · ${workout.todayMinutes} 分钟`;
+      $('todayWorkoutBody').innerHTML = workout.todaySessions
+        .map((s) => {
+          const exRows =
+            s.exercises && s.exercises.length > 0
+              ? s.exercises
+                  .map((ex) => {
+                    const weightInfo =
+                      ex.maxWeightKg > 0
+                        ? ` · 最高 ${ex.maxWeightKg}kg`
+                        : ex.totalReps > 0
+                          ? ` · 共 ${ex.totalReps} 次`
+                          : '';
+                    return `
+                      <div class="workout-ex-row">
+                        <span style="font-weight:550;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(ex.name)}</span>
+                        <span class="mono" style="font-size:0.76rem;color:var(--ink-2);flex-shrink:0">${ex.sets} 组${escapeHtml(weightInfo)}</span>
+                      </div>
+                    `;
+                  })
+                  .join('')
+              : s.type === 'AEROBIC' && s.distanceKm > 0
+                ? `<div class="workout-ex-row"><span>🏃 有氧距离</span><span class="mono">${s.distanceKm} km</span></div>`
+                : '';
 
-    const scroller = $('heatmapScroll');
-    requestAnimationFrame(() => {
-      scroller.scrollLeft = scroller.scrollWidth;
-    });
-  }
-
-  const tooltipEl = $('hmTooltip');
-  function showHeatmapTip(cell, clientX, clientY) {
-    if (!cell || !state.snapshot) return;
-    const item = state.snapshot.heatmap[Number(cell.dataset.hmidx)];
-    if (!item) return;
-
-    const lines = [`<div class="mono" style="font-weight:700;margin-bottom:3px">${item.date} · Lv.${item.level}</div>`];
-    lines.push(
-      item.workoutCount > 0
-        ? `<div style="color:var(--fit)">🏋️ ${escapeHtml(item.workoutSummary)} (${item.workoutMinutes}m)</div>`
-        : `<div style="color:var(--ink-3)">🏋️ 休息日</div>`
-    );
-    lines.push(
-      item.spent > 0
-        ? `<div style="color:var(--fin)">🪙 支出 ¥${formatMoney(item.spent)}</div>`
-        : `<div style="color:var(--ink-3)">🪙 无消费</div>`
-    );
-    lines.push(
-      item.todosDone > 0
-        ? `<div style="color:var(--todo)">⚡ 完成 ${item.todosDone} 项</div>`
-        : `<div style="color:var(--ink-3)">⚡ 完成 0 项</div>`
-    );
-    tooltipEl.innerHTML = lines.join('');
-    tooltipEl.classList.remove('hidden');
-
-    const x = Math.min(window.innerWidth - 235, Math.max(12, clientX - 80));
-    const y = Math.max(12, clientY - 104);
-    tooltipEl.style.left = `${x}px`;
-    tooltipEl.style.top = `${y}px`;
-  }
-
-  $('heatmapGrid').addEventListener('pointerover', (e) => {
-    const cell = e.target.closest('.hm-cell[data-hmidx]');
-    if (cell) showHeatmapTip(cell, e.clientX, e.clientY);
-  });
-
-  $('heatmapGrid').addEventListener('pointerdown', (e) => {
-    const cell = e.target.closest('.hm-cell[data-hmidx]');
-    if (cell) showHeatmapTip(cell, e.clientX, e.clientY);
-  });
-
-  $('heatmapGrid').addEventListener('pointerleave', () => {
-    tooltipEl.classList.add('hidden');
-  });
-
-  document.addEventListener('scroll', () => {
-    tooltipEl.classList.add('hidden');
-  }, { passive: true });
-
-  // ---------- Focus Queue ----------
-  function renderFocusQueue(queue) {
-    const box = $('focusList');
-    if (!Array.isArray(queue) || queue.length === 0) {
-      box.innerHTML = `<div style="padding:22px 10px;text-align:center;color:var(--ink-2);font-size:0.83rem">🎉 待办全部清空，享受当下轻盈时刻</div>`;
-      return;
-    }
-    box.innerHTML = queue
-      .slice(0, 6)
-      .map((item, idx) => {
-        const badgeText = item.isOverdue
-          ? `逾期 ${item.dueDate.slice(5)}`
-          : item.isDueToday
-            ? '今日'
-            : item.pinned
-              ? '置顶'
-              : item.tagName;
-        return `
-          <div class="rb-list-item" style="animation-delay:${idx * 35}ms">
-            <div class="todo-left">
-              <span class="todo-ring ${item.isOverdue ? 'overdue' : ''}"></span>
-              <span class="todo-text" title="${escapeHtml(item.text)}">${escapeHtml(item.text)}</span>
+          return `
+            <div class="workout-session-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <strong style="font-size:0.90rem">${escapeHtml(s.templateName)}</strong>
+                <span class="kpi-badge badge-fit">${s.minutes} 分钟</span>
+              </div>
+              ${exRows}
             </div>
-            <span class="todo-pill ${item.isOverdue ? 'overdue' : ''}">${escapeHtml(badgeText)}</span>
-          </div>
-        `;
-      })
-      .join('');
+          `;
+        })
+        .join('');
+      return;
+    }
+
+    // 今天还没练
+    $('todayWorkoutHeadline').textContent = '今天暂未训练';
+    const last = workout.lastSession;
+    const lastDesc = last
+      ? `上次训练：${last.date} · ${escapeHtml(last.templateName)}（${last.minutes} 分钟${last.exercises.length > 0 ? ` · ${last.exercises.slice(0, 3).map(escapeHtml).join(' / ')}` : ''}）`
+      : '点击右上角「去健身」开始记录今天的训练';
+
+    $('todayWorkoutBody').innerHTML = `
+      <div class="empty-today-box">
+        <div class="empty-today-title">今日尚无训练打卡</div>
+        <div class="empty-today-sub">${lastDesc}</div>
+      </div>
+    `;
   }
 
-  // ---------- Multi-Mode 1:1 Aspect-True SVG Chart Studio ----------
+  function renderTodayFinanceCard(finance) {
+    window.ReactBits.countUp($('todayFinanceTotal'), finance.todaySpent, {
+      prefix: '¥',
+      decimals: Number.isInteger(finance.todaySpent) ? 0 : 2,
+    });
+    $('todayFinanceSub').textContent = `今日 ${finance.todayCount} 笔 · 本月累计 ¥${formatMoney(finance.monthSpent)}`;
+
+    if (finance.todayExpenses && finance.todayExpenses.length > 0) {
+      $('todayFinanceBody').innerHTML = `
+        <div class="rb-list">
+          ${finance.todayExpenses
+            .map(
+              (e, idx) => `
+              <div class="rb-list-item" style="animation-delay:${idx * 30}ms">
+                <div style="min-width:0;flex:1">
+                  <div style="font-size:0.86rem;font-weight:560;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.emoji} ${escapeHtml(e.name)}</div>
+                  <div style="font-size:0.73rem;color:var(--ink-3)">${escapeHtml(e.categoryName)}${e.note ? ` · ${escapeHtml(e.note)}` : ''}</div>
+                </div>
+                <strong class="tabular" style="color:var(--fin);flex-shrink:0">-¥${formatMoney(e.price)}</strong>
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+      return;
+    }
+
+    const latest = finance.recentExpenses && finance.recentExpenses[0];
+    const latestHint = latest
+      ? `最近一笔：${latest.date} · ${latest.emoji} ${escapeHtml(latest.name)} (-¥${formatMoney(latest.price)})`
+      : '点右上角「去记账」随时记录今日花销';
+
+    $('todayFinanceBody').innerHTML = `
+      <div class="empty-today-box">
+        <div class="empty-today-title">今天还没有记账记录</div>
+        <div class="empty-today-sub">${latestHint}</div>
+      </div>
+    `;
+  }
+
+  function renderPendingTodosCard(todo) {
+    $('todoCountBadge').textContent = `${todo.pendingCount} 项未完`;
+    const overBadge = $('todoOverdueBadge');
+    if (todo.overdueCount > 0) {
+      overBadge.textContent = `逾期 ${todo.overdueCount} 项`;
+      overBadge.classList.remove('hidden');
+    } else {
+      overBadge.classList.add('hidden');
+    }
+
+    const listEl = $('pendingTodoList');
+    if (!todo.pendingItems || todo.pendingItems.length === 0) {
+      listEl.innerHTML = `
+        <div class="empty-today-box" style="grid-column:1/-1">
+          <div class="empty-today-title">🎉 当前没有未完成的待办事项</div>
+          <div class="empty-today-sub">所有待办均已清空，可点右上角「去念记」记录新想法。</div>
+        </div>
+      `;
+    } else {
+      listEl.innerHTML = todo.pendingItems
+        .map((item, idx) => {
+          let rightPill = `${item.tagEmoji} ${item.tagName}`;
+          let pillClass = 'todo-pill';
+          if (item.isOverdue) {
+            rightPill = `逾期 · ${item.dueDate.slice(5)}`;
+            pillClass = 'todo-pill overdue';
+          } else if (item.isDueToday) {
+            rightPill = '今日截止';
+          } else if (item.dueDate) {
+            rightPill = `${item.dueDate.slice(5)} 截止`;
+          }
+
+          return `
+            <div class="rb-list-item" style="animation-delay:${Math.min(idx * 25, 220)}ms">
+              <div class="todo-left">
+                <span class="todo-ring ${item.isOverdue ? 'overdue' : ''}"></span>
+                <div style="min-width:0;flex:1">
+                  <div style="font-size:0.86rem;font-weight:560;overflow-wrap:anywhere;line-height:1.4">
+                    ${item.pinned ? '<span title="置顶" style="margin-right:4px">📌</span>' : ''}${escapeHtml(item.text)}
+                  </div>
+                  ${item.note ? `<div style="font-size:0.73rem;color:var(--ink-3);margin-top:2px;overflow-wrap:anywhere">${escapeHtml(item.note)}</div>` : ''}
+                </div>
+              </div>
+              <span class="${pillClass}">${escapeHtml(rightPill)}</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    const footParts = [];
+    if (todo.todayDoneCount > 0) {
+      footParts.push(`<span>✅ 今日已完成 ${todo.todayDoneCount} 项</span>`);
+    } else {
+      footParts.push(`<span>本周已完成 ${todo.weekDoneCount} 项</span>`);
+    }
+    footParts.push(`<span>历史累计完成 ${todo.completedCount} 项</span>`);
+    $('todoFootNote').innerHTML = footParts.join('');
+  }
+
+  // ---------- 1:1 无变形 SVG 趋势与统计图 ----------
   function renderChart() {
     const snap = state.snapshot;
     if (!snap) return;
     const stage = $('chartStage');
     const caption = $('chartCaption');
 
-    // Measure actual pixel width of stage so SVG never distorts or overflows on iPhone!
     const W = Math.max(240, Math.round(stage.clientWidth || 310));
-    const H = 196;
+    const H = 192;
 
     if (state.chartMode === 'dual') {
       const series = snap.trends || [];
@@ -496,7 +423,7 @@
       const maxSpent = Math.max(50, ...series.map((d) => d.spent));
       const maxMin = Math.max(45, ...series.map((d) => d.workoutMinutes));
       const stepX = plotW / Math.max(1, series.length - 1);
-      const barW = Math.max(3.5, Math.min(14, (plotW / series.length) * 0.56));
+      const barW = Math.max(4, Math.min(16, (plotW / series.length) * 0.56));
 
       const bars = [];
       const pts = [];
@@ -542,14 +469,14 @@
       `;
       const rangeSum = series.reduce((s, d) => s + d.spent, 0);
       const rangeWorkoutDays = series.filter((d) => d.workoutMinutes > 0).length;
-      caption.innerHTML = `<span>🟡 消费合计 ¥${formatMoney(rangeSum)}</span><span>🟢 训练打卡 ${rangeWorkoutDays} 天</span>`;
+      caption.innerHTML = `<span>🟡 折线：区间总消费 ¥${formatMoney(rangeSum)}</span><span>🟢 柱状：训练打卡 ${rangeWorkoutDays} 天</span>`;
       return;
     }
 
     if (state.chartMode === 'weight') {
       const weights = snap.workout.weights || [];
       if (weights.length < 2) {
-        stage.innerHTML = `<div style="height:196px;display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:0.84rem">暂无足够体重快照曲线数据</div>`;
+        stage.innerHTML = `<div style="height:192px;display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:0.84rem">暂无足够体重记录</div>`;
         caption.innerHTML = '';
         return;
       }
@@ -571,7 +498,6 @@
         w,
       ]);
       const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
-
       const dots = pts
         .filter((_, idx) => idx === 0 || idx === pts.length - 1 || idx % Math.ceil(pts.length / 7) === 0)
         .map(
@@ -592,14 +518,13 @@
           <text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="var(--ink-3)" font-size="10.5" class="mono">${weights[weights.length - 1].local_date.slice(5)}</text>
         </svg>
       `;
-      caption.innerHTML = `<span>起点 ${weights[0].weight} kg → 最新 <strong>${weights[weights.length - 1].weight} kg</strong></span><span class="mono">Δ ${snap.workout.weightDelta > 0 ? '+' : ''}${snap.workout.weightDelta} kg</span>`;
+      caption.innerHTML = `<span>记录区间：${weights[0].weight} kg → <strong>${weights[weights.length - 1].weight} kg</strong></span><span class="mono">变化 ${snap.workout.weightDelta > 0 ? '+' : ''}${snap.workout.weightDelta} kg</span>`;
       return;
     }
 
-    // Category bars view (natural height, never clipped!)
     const cats = snap.finance.categories || [];
     if (cats.length === 0) {
-      stage.innerHTML = `<div style="height:196px;display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:0.84rem">本月暂无分类消费数据</div>`;
+      stage.innerHTML = `<div style="height:192px;display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:0.84rem">本月暂无分类消费数据</div>`;
       caption.innerHTML = '';
       return;
     }
@@ -623,27 +548,94 @@
           .join('')}
       </div>
     `;
-    caption.innerHTML = `<span>共 ${cats.length} 个分类</span><span>点上方「随手记」查看流水</span>`;
+    caption.innerHTML = `<span>本月合计 ¥${formatMoney(snap.finance.monthSpent)}</span><span>共 ${cats.length} 个分类</span>`;
   }
 
-  // ---------- Home Review Preview ----------
+  // ---------- 年度打卡日历 ----------
+  function renderHeatmap(hm) {
+    const days = hm?.days || [];
+    $('hmSummaryBadge').textContent = `今年活跃记录 ${hm?.activeDaysYear || 0} 天`;
+    const grid = $('heatmapGrid');
+    if (days.length === 0) {
+      grid.innerHTML = '';
+      return;
+    }
+
+    const [y0, m0, d0] = days[0].date.split('-').map(Number);
+    const firstDow = (new Date(y0, m0 - 1, d0).getDay() + 6) % 7;
+    const cellsHtml = [];
+    for (let pad = 0; pad < firstDow; pad++) {
+      cellsHtml.push('<span style="width:12px;height:12px"></span>');
+    }
+    days.forEach((d, idx) => {
+      const cls = d.level > 0 ? `hm-cell hm-l${d.level}` : 'hm-cell';
+      cellsHtml.push(`<span class="${cls}" data-hmidx="${idx}"></span>`);
+    });
+    grid.innerHTML = cellsHtml.join('');
+
+    const scroller = $('heatmapScroll');
+    requestAnimationFrame(() => {
+      scroller.scrollLeft = scroller.scrollWidth;
+    });
+  }
+
+  const tooltipEl = $('hmTooltip');
+  function showHeatmapTip(cell, clientX, clientY) {
+    const days = state.snapshot?.heatmap?.days;
+    if (!cell || !days) return;
+    const item = days[Number(cell.dataset.hmidx)];
+    if (!item) return;
+
+    const lines = [`<div class="mono" style="font-weight:700;margin-bottom:3px">${item.date}</div>`];
+    lines.push(
+      item.workoutCount > 0
+        ? `<div style="color:var(--fit)">🏋️ ${escapeHtml(item.workoutSummary)} (${item.workoutMinutes} 分钟)</div>`
+        : `<div style="color:var(--ink-3)">🏋️ 未训练</div>`
+    );
+    lines.push(
+      item.spent > 0
+        ? `<div style="color:var(--fin)">🪙 记账 ¥${formatMoney(item.spent)}</div>`
+        : `<div style="color:var(--ink-3)">🪙 无记账</div>`
+    );
+    lines.push(
+      item.todosDone > 0
+        ? `<div style="color:var(--todo)">⚡ 完成待办 ${item.todosDone} 项</div>`
+        : `<div style="color:var(--ink-3)">⚡ 完成待办 0 项</div>`
+    );
+    tooltipEl.innerHTML = lines.join('');
+    tooltipEl.classList.remove('hidden');
+
+    const x = Math.min(window.innerWidth - 235, Math.max(12, clientX - 80));
+    const y = Math.max(12, clientY - 104);
+    tooltipEl.style.left = `${x}px`;
+    tooltipEl.style.top = `${y}px`;
+  }
+
+  $('heatmapGrid').addEventListener('pointerover', (e) => {
+    const cell = e.target.closest('.hm-cell[data-hmidx]');
+    if (cell) showHeatmapTip(cell, e.clientX, e.clientY);
+  });
+  $('heatmapGrid').addEventListener('pointerdown', (e) => {
+    const cell = e.target.closest('.hm-cell[data-hmidx]');
+    if (cell) showHeatmapTip(cell, e.clientX, e.clientY);
+  });
+  $('heatmapGrid').addEventListener('pointerleave', () => tooltipEl.classList.add('hidden'));
+  document.addEventListener('scroll', () => tooltipEl.classList.add('hidden'), { passive: true });
+
+  // ---------- 复盘展示 ----------
   function renderHomeReviewBox(review) {
     const box = $('homeReviewBox');
     const meta = $('homeReviewMeta');
     if (!review) {
-      box.innerHTML = `
-        <p style="color:var(--ink-2);margin-top:4px">
-          尚未生成首份周期复盘。点击下方按钮即可汇总健身、随手记与念记三域指标输出高光亮点与下周建议。
-        </p>
-      `;
-      meta.textContent = '每周日 21:00 自动归档';
+      box.innerHTML = `<p style="color:var(--ink-2);margin-top:4px">尚未生成周期复盘，点击下方按钮即可汇总近期健身、记账与待办情况。</p>`;
+      meta.textContent = '每周日 21:00 自动生成';
       return;
     }
     box.innerHTML = renderMarkdownLite(review.markdown);
     meta.textContent = `${review.date} · ${review.engine}`;
   }
 
-  // ---------- Drill-Down Drawer / Bottom Sheet ----------
+  // ---------- 历史档案抽屉 ----------
   function openDrawer(domain) {
     const snap = state.snapshot;
     if (!snap) return;
@@ -654,8 +646,8 @@
 
     if (domain === 'workout') {
       const w = snap.workout;
-      eyebrow.textContent = `FITNESS · ${w.currentUser.normalized_username}`;
-      title.textContent = `${w.currentUser.display_name} 的训练档案`;
+      eyebrow.textContent = `WORKOUT HISTORY`;
+      title.textContent = `历史训练档案（本月 ${w.monthSessions} 次）`;
       jump.href = snap.links.workout;
       jump.textContent = '去健身 ↗';
 
@@ -678,7 +670,7 @@
           : '<div style="font-size:0.82rem;color:var(--ink-3)">近 90 天暂无部位统计</div>';
 
       const sessionsHtml = (w.recentSessions || [])
-        .slice(0, 12)
+        .slice(0, 14)
         .map(
           (s) => `
           <div class="rb-list-item" style="flex-direction:column;align-items:stretch;gap:5px">
@@ -697,18 +689,18 @@
 
       body.innerHTML = `
         <div style="margin-bottom:18px">
-          <div style="font-size:0.78rem;font-weight:700;color:var(--ink-2);margin-bottom:10px">近 90 天肌群刺激分布</div>
+          <div style="font-size:0.78rem;font-weight:700;color:var(--ink-2);margin-bottom:10px">近 90 天训练部位统计</div>
           ${partsHtml}
         </div>
         <div>
-          <div style="font-size:0.78rem;font-weight:700;color:var(--ink-2);margin-bottom:10px">最近完成训练 (${w.recentSessions.length})</div>
+          <div style="font-size:0.78rem;font-weight:700;color:var(--ink-2);margin-bottom:10px">近期训练记录</div>
           <div class="rb-list">${sessionsHtml || '<div style="color:var(--ink-3)">暂无训练记录</div>'}</div>
         </div>
       `;
     } else if (domain === 'finance') {
       const f = snap.finance;
       eyebrow.textContent = `SUISHOUJI · ${f.monthPrefix}`;
-      title.textContent = `本月消费 ¥${formatMoney(f.monthSpent)}`;
+      title.textContent = `本月累计 ¥${formatMoney(f.monthSpent)}（${f.monthCount} 笔）`;
       jump.href = snap.links.finance;
       jump.textContent = '去随手记 ↗';
 
@@ -739,29 +731,29 @@
 
       body.innerHTML = `
         <div style="margin-bottom:18px">
-          <div style="font-size:0.78rem;font-weight:700;color:var(--ink-2);margin-bottom:8px">本月分类占比</div>
+          <div style="font-size:0.78rem;font-weight:700;color:var(--ink-2);margin-bottom:8px">本月分类明细（日均 ¥${formatMoney(f.dailyAvgMonth)}）</div>
           <div class="rb-list">${catsHtml || '<div style="color:var(--ink-3)">本月暂无账单</div>'}</div>
         </div>
         <div>
-          <div style="font-size:0.78rem;font-weight:700;color:var(--ink-2);margin-bottom:8px">最近账单流水</div>
+          <div style="font-size:0.78rem;font-weight:700;color:var(--ink-2);margin-bottom:8px">最近 20 笔记账流水</div>
           <div class="rb-list">${recentHtml || '<div style="color:var(--ink-3)">暂无记录</div>'}</div>
         </div>
       `;
     } else if (domain === 'todo') {
       const t = snap.todo;
-      eyebrow.textContent = `NIANJI FOCUS`;
-      title.textContent = `待办 ${t.pendingCount} 项 · 完成 ${t.overallCompletionPct}%`;
+      eyebrow.textContent = `NIANJI TODO`;
+      title.textContent = `当前未完成 ${t.pendingCount} 项`;
       jump.href = snap.links.todo;
       jump.textContent = '去念记 ↗';
 
       const tagsHtml = t.tags
         .map(
           (tg) =>
-            `<span class="stat-chip">${tg.emoji} ${escapeHtml(tg.name)} <strong class="tabular">${tg.open}/${tg.total}</strong></span>`
+            `<span class="stat-chip">${tg.emoji} ${escapeHtml(tg.name)} <strong class="tabular">${tg.open} 未完</strong></span>`
         )
         .join('');
 
-      const itemsHtml = t.focusQueue
+      const itemsHtml = t.pendingItems
         .map(
           (i) => `
           <div class="rb-list-item">
@@ -777,12 +769,12 @@
 
       body.innerHTML = `
         <div style="margin-bottom:16px">
-          <div style="font-size:0.78rem;font-weight:700;color:var(--ink-2);margin-bottom:8px">标签分布（未完成/总数）</div>
+          <div style="font-size:0.78rem;font-weight:700;color:var(--ink-2);margin-bottom:8px">分类统计</div>
           <div style="display:flex;flex-wrap:wrap;gap:8px">${tagsHtml}</div>
         </div>
         <div>
-          <div style="font-size:0.78rem;font-weight:700;color:var(--ink-2);margin-bottom:8px">优先执行队列</div>
-          <div class="rb-list">${itemsHtml || '<div style="color:var(--ink-3)">当前无待办积压 🎉</div>'}</div>
+          <div style="font-size:0.78rem;font-weight:700;color:var(--ink-2);margin-bottom:8px">全部未完成列表</div>
+          <div class="rb-list">${itemsHtml || '<div style="color:var(--ink-3)">当前无未完成待办 🎉</div>'}</div>
         </div>
       `;
     }
@@ -811,17 +803,14 @@
   });
 
   document.querySelectorAll('[data-drawer]').forEach((el) => {
-    el.addEventListener('click', (e) => {
-      if (e.target.closest('a')) return;
-      openDrawer(el.dataset.drawer);
-    });
+    el.addEventListener('click', () => openDrawer(el.dataset.drawer));
   });
 
   document.querySelectorAll('[data-drawer-open]').forEach((btn) => {
     btn.addEventListener('click', () => openDrawer(btn.dataset.drawerOpen));
   });
 
-  // ---------- Tab Navigation ----------
+  // ---------- 底部导航切换 ----------
   function switchTab(tab) {
     state.activeTab = tab;
     $('viewOverview').classList.toggle('hidden', tab !== 'overview');
@@ -834,6 +823,7 @@
 
     if (tab === 'overview' && state.snapshot) {
       requestAnimationFrame(() => {
+        window.ReactBits.syncPillNav($('rangePillNav'));
         window.ReactBits.syncPillNav($('chartModeNav'));
         renderChart();
       });
@@ -845,10 +835,9 @@
   document.querySelectorAll('#floatingDock .rb-dock-item[data-nav]').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.nav));
   });
-
   $('openReviewsTabBtn').addEventListener('click', () => switchTab('reviews'));
 
-  // ---------- PillNavs & Resize Re-layout ----------
+  // ---------- 图表胶囊切换 ----------
   document.querySelectorAll('#rangePillNav .rb-pill-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (state.range === btn.dataset.range) return;
@@ -873,29 +862,32 @@
   });
 
   let resizeRaf = 0;
-  window.addEventListener('resize', () => {
-    if (resizeRaf) cancelAnimationFrame(resizeRaf);
-    resizeRaf = requestAnimationFrame(() => {
-      window.ReactBits.syncPillNav($('rangePillNav'));
-      window.ReactBits.syncPillNav($('chartModeNav'));
-      window.ReactBits.syncPillNav($('userPillNav'));
-      if (state.snapshot && state.activeTab === 'overview') renderChart();
-    });
-  }, { passive: true });
+  window.addEventListener(
+    'resize',
+    () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        window.ReactBits.syncPillNav($('rangePillNav'));
+        window.ReactBits.syncPillNav($('chartModeNav'));
+        if (state.snapshot && state.activeTab === 'overview') renderChart();
+      });
+    },
+    { passive: true }
+  );
 
   $('refreshBtn').addEventListener('click', () => {
     loadDashboard(true);
-    showToast('已重新同步三源最新状态');
+    showToast('已刷新今日最新数据');
   });
 
-  // ---------- AI Reviews Archive & Trigger ----------
+  // ---------- 复盘历史与手动生成 ----------
   async function loadReviewsList() {
     try {
       const data = await apiFetch('/api/reviews');
       state.reviews = data.reviews || [];
       const box = $('reviewsTimeline');
       if (state.reviews.length === 0) {
-        box.innerHTML = `<div class="rb-bento-card bento-pad" style="text-align:center;color:var(--ink-2)">暂无历史复盘记录，点击上方按钮即可生成第一份周期报告。</div>`;
+        box.innerHTML = `<div class="rb-bento-card bento-pad" style="text-align:center;color:var(--ink-2)">暂无历史复盘记录，点击上方按钮即可生成第一份报告。</div>`;
         return;
       }
       box.innerHTML = state.reviews
@@ -907,7 +899,7 @@
                 <span class="kpi-badge ${r.kind === 'monthly' ? 'badge-fin' : 'badge-todo'}">${r.kind === 'monthly' ? '月报' : '周报'}</span>
                 <strong style="font-size:1.0rem">${escapeHtml(r.title)}</strong>
               </div>
-              <span class="mono" style="font-size:0.73rem;color:var(--ink-3)">脉搏 ${r.pulseScore} 分 · ${escapeHtml(r.engine)}</span>
+              <span class="mono" style="font-size:0.73rem;color:var(--ink-3)">${r.date} · ${escapeHtml(r.engine)}</span>
             </div>
             <div class="review-prose">${renderMarkdownLite(r.markdown)}</div>
           </article>
@@ -926,16 +918,14 @@
     try {
       const res = await apiFetch('/api/reviews/generate', {
         method: 'POST',
-        body: { kind, user: state.user },
+        body: { kind },
       });
-      showToast('✨ 新复盘报告已生成');
+      showToast('✨ 新复盘已生成');
       if (state.snapshot && res.review) {
         state.snapshot.latestReview = res.review;
         renderHomeReviewBox(res.review);
       }
-      if (state.activeTab === 'reviews') {
-        await loadReviewsList();
-      }
+      if (state.activeTab === 'reviews') await loadReviewsList();
     } catch (err) {
       showToast(err.message);
     } finally {
@@ -948,7 +938,7 @@
   $('genWeeklyBtn').addEventListener('click', (e) => triggerGenerateReview('weekly', e.currentTarget));
   $('genMonthlyBtn').addEventListener('click', (e) => triggerGenerateReview('monthly', e.currentTarget));
 
-  // ---------- Native PWA WebPush ----------
+  // ---------- 原生 PWA WebPush ----------
   function urlBase64ToUint8Array(base64String) {
     const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
     const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -989,8 +979,8 @@
 
       const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
       if (!supported) {
-        $('pushStatusTitle').textContent = '当前环境需先添加到主屏幕';
-        $('pushStatusDesc').textContent = '在 iPhone Safari 点底部分享 →「添加到主屏幕」，从桌面图标打开即可启用原生系统通知。';
+        $('pushStatusTitle').textContent = '需先添加到 iPhone 主屏幕';
+        $('pushStatusDesc').textContent = '在 Safari 点底部分享 →「添加到主屏幕」，从主屏幕打开即可启用系统弹窗通知。';
         $('togglePushSubBtn').disabled = true;
         return;
       }
@@ -1001,12 +991,12 @@
       $('dockPushDot').classList.toggle('hidden', !sub);
 
       if (sub) {
-        $('pushStatusTitle').textContent = '✅ 本设备已开启原生弹窗通知';
-        $('pushStatusDesc').textContent = '周报出炉与晚间脉搏小结将直接弹出系统消息。';
+        $('pushStatusTitle').textContent = '✅ 本设备已开启弹窗通知';
+        $('pushStatusDesc').textContent = '周报生成与每日晚间小结将直接弹出系统通知。';
         $('togglePushSubBtn').textContent = '🔕 关闭本机弹窗通知';
       } else {
         $('pushStatusTitle').textContent = '本设备尚未开启弹窗通知';
-        $('pushStatusDesc').textContent = '点击下方按钮授权浏览器/主屏幕 App 接收原生推送。';
+        $('pushStatusDesc').textContent = '点击下方按钮授权接收系统弹窗提醒。';
         $('togglePushSubBtn').textContent = '🔔 开启本机弹窗通知';
       }
     } catch (err) {
@@ -1021,7 +1011,6 @@
         showToast('Service Worker 未就绪');
         return;
       }
-
       if (state.currentPushSub) {
         const endpoint = state.currentPushSub.endpoint;
         await state.currentPushSub.unsubscribe();
@@ -1030,13 +1019,11 @@
         await refreshPushUi();
         return;
       }
-
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') {
-        showToast('需要在系统设置中允许通知权限');
+        showToast('请在系统设置中允许通知权限');
         return;
       }
-
       const status = state.pushStatus || (await apiFetch('/api/push/status'));
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
@@ -1046,7 +1033,7 @@
         method: 'POST',
         body: { subscription: sub.toJSON() },
       });
-      showToast('🎉 本机弹窗通知已激活！');
+      showToast('🎉 本机弹窗通知已开启');
       await refreshPushUi();
     } catch (err) {
       showToast(err.message || '开启推送失败');
@@ -1059,7 +1046,7 @@
       if (res.total === 0) {
         showToast('请先开启本机弹窗通知');
       } else {
-        showToast(`⚡ 已向 ${res.sent}/${res.total} 台设备发送弹窗通知`);
+        showToast(`⚡ 已向 ${res.sent}/${res.total} 台设备发送测试消息`);
       }
     } catch (err) {
       showToast(err.message);
@@ -1077,7 +1064,7 @@
           dailyTime: $('prefDailyTime').value,
         },
       });
-      showToast('推送偏好已保存');
+      showToast('提醒设置已保存');
     } catch (err) {
       showToast(err.message);
     }
@@ -1087,20 +1074,17 @@
     $(id).addEventListener('change', savePushPrefs);
   });
 
-  // ---------- Bootstrap ----------
+  // ---------- 启动 ----------
   async function loadDashboard(forceRefresh = false) {
     try {
       const qs = new URLSearchParams({
-        user: state.user,
         range: state.range,
         refresh: forceRefresh ? '1' : '0',
       });
       const snap = await apiFetch(`/api/dashboard?${qs.toString()}`);
       renderDashboard(snap);
     } catch (err) {
-      if (!err.message.includes('密码')) {
-        showToast(err.message);
-      }
+      if (!err.message.includes('密码')) showToast(err.message);
     }
   }
 

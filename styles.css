@@ -320,24 +320,142 @@ input {
   padding: calc(14px + var(--safe-top)) 20px calc(108px + var(--safe-bottom));
 }
 
-/* ---------- Top Header Bar ---------- */
+/* ---------- Single-Row Top Header Bar ---------- */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: var(--radius-xl);
-  margin-bottom: 16px;
+  gap: 10px;
+  padding: 11px 15px;
+  border-radius: 18px;
+  margin-bottom: 12px;
+  flex-wrap: nowrap;
+}
+
+/* ---------- Clean Today Greeting Banner ---------- */
+.greeting-banner {
+  padding: 18px 20px;
+  margin-bottom: 14px;
+}
+
+.greeting-title {
+  margin: 0 0 11px;
+  font-size: 1.32rem;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+/* ---------- Today Content Cards ---------- */
+.card-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.card-tag-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
   flex-wrap: wrap;
 }
 
-.topbar-head-row {
+.primary-link-fit {
+  color: var(--fit);
+  border-color: var(--fit-soft);
+  background-color: var(--fit-soft);
+  font-weight: 640;
+}
+
+.primary-link-fin {
+  color: var(--fin);
+  border-color: var(--fin-soft);
+  background-color: var(--fin-soft);
+  font-weight: 640;
+}
+
+.primary-link-todo {
+  color: var(--todo);
+  border-color: var(--todo-soft);
+  background-color: var(--todo-soft);
+  font-weight: 640;
+}
+
+.today-summary-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+
+.today-headline {
+  font-size: 1.52rem;
+  font-weight: 780;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+}
+
+.today-sub-meta {
+  font-size: 0.78rem;
+  color: var(--ink-2);
+}
+
+.today-content-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.empty-today-box {
+  padding: 16px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--glass-bg-subtle);
+  border: 1px dashed var(--glass-border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.empty-today-title {
+  font-size: 0.86rem;
+  font-weight: 620;
+  color: var(--ink-2);
+}
+
+.empty-today-sub {
+  font-size: 0.76rem;
+  color: var(--ink-3);
+  line-height: 1.45;
+}
+
+.workout-session-box {
+  padding: 12px 13px;
+  border-radius: var(--radius-md);
+  background-color: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.workout-ex-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-width: 0;
+  font-size: 0.82rem;
+  padding-top: 6px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.todo-grid-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .brand-cluster {
@@ -1388,23 +1506,15 @@ input {
     padding: 17px;
   }
 
-  /* Compact 2-Row iOS Header Card (never stadium-clipped) */
   .topbar {
-    border-radius: 18px;
-    padding: 12px 14px;
-    gap: 10px;
-    flex-direction: column;
-    align-items: stretch;
+    border-radius: 16px;
+    padding: 10px 13px;
+    flex-direction: row;
+    align-items: center;
   }
 
-  .topbar-head-row {
-    width: 100%;
-  }
-
-  .topbar-controls {
-    width: 100%;
-    justify-content: space-between;
-    gap: 6px;
+  .todo-grid-list {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .rb-pill-btn {
