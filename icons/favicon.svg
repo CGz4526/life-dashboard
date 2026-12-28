@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#0B0F19" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="ringA" x1="12" y1="14" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="ringB" x1="50" y1="14" x2="14" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#FB7185"/>
+    </linearGradient>
+    <radialGradient id="core" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </radialGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#bg)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <ellipse cx="32" cy="32" rx="20" ry="12.5" transform="rotate(38 32 32)" stroke="url(#ringA)" stroke-width="4.2" opacity="0.92"/>
+  <ellipse cx="32" cy="32" rx="20" ry="12.5" transform="rotate(-38 32 32)" stroke="url(#ringB)" stroke-width="4.2" opacity="0.9"/>
+  <circle cx="32" cy="32" r="6.4" fill="url(#core)"/>
+</svg>

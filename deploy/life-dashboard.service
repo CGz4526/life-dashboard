@@ -1,0 +1,14 @@
+[Unit]
+Description=Aura Sanctuary Personal Life Dashboard (home.gtworkout.top)
+After=network.target docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/life-dashboard
+ExecStart=/usr/bin/node /var/www/life-dashboard/server.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070a11" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="生活总控" />
+  <meta name="description" content="健身 · 随手记 · 念记 三域同频 2.5D 半透明液态玻璃仪表盘" />
+  <title>Aura · 个人生活总控台</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Ambient React Bits Shader & Canvas Stage -->
+  <div class="bg-stage" aria-hidden="true">
+    <canvas id="auroraCanvas" class="bg-canvas"></canvas>
+    <canvas id="dotGridCanvas" class="bg-canvas" style="opacity:0"></canvas>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <!-- Heatmap Floating Glass Tooltip -->
+  <div id="hmTooltip" class="hm-tooltip rb-glass-surface hidden"></div>
+
+  <!-- Toast Pill -->
+  <div id="toastPill" class="toast-pill rb-glass-surface"></div>
+
+  <!-- Glass Password Lock Overlay -->
+  <div id="lockOverlay" class="lock-overlay hidden">
+    <div class="lock-card rb-glass-surface rb-star-border">
+      <div class="rb-star-ring"></div>
+      <img src="/icons/icon-192.png" alt="Aura Icon" style="width:68px;height:68px;border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.2)" />
+      <h2 style="margin:14px 0 6px;font-size:1.25rem;letter-spacing:-0.02em">解锁个人生活总控台</h2>
+      <p style="margin:0;font-size:0.82rem;color:var(--ink-2)">健身 · 随手记 · 念记 私密数据聚合视图</p>
+      <form id="lockForm">
+        <input id="lockInput" type="password" class="lock-input" placeholder="输入访问密码..." autocomplete="current-password" required />
+        <div id="lockError" style="color:var(--danger);font-size:0.78rem;min-height:18px;margin-bottom:8px"></div>
+        <button type="submit" class="btn-primary" style="width:100%;justify-content:center;padding:11px 18px">进入总控台</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div class="app-shell" id="appShell">
+    <!-- Top Floating Glass Bar -->
+    <header class="topbar rb-glass-surface rb-enter">
+      <div class="brand-cluster">
+        <img src="/icons/icon-192.png" alt="Aura Rings" class="brand-icon" />
+        <div class="brand-meta">
+          <div class="brand-title-row">
+            <span class="brand-name">Aura · 生活总控台</span>
+            <span id="syncPill" class="live-pill"><span class="live-dot"></span><span id="syncText">同步中</span></span>
+          </div>
+          <span id="todayMeta" class="brand-date mono">----.--.--</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <!-- Workout Account Switcher PillNav -->
+        <nav id="userPillNav" class="rb-pill-nav" aria-label="健身视角切换">
+          <div class="rb-pill-indicator"></div>
+        </nav>
+
+        <!-- Time Range PillNav -->
+        <nav id="rangePillNav" class="rb-pill-nav" aria-label="统计周期">
+          <div class="rb-pill-indicator"></div>
+          <button type="button" class="rb-pill-btn" data-range="7d">7天</button>
+          <button type="button" class="rb-pill-btn active" data-range="30d">30天</button>
+          <button type="button" class="rb-pill-btn" data-range="90d">90天</button>
+        </nav>
+
+        <button type="button" id="refreshBtn" class="icon-btn" title="立即刷新三源数据" aria-label="刷新">↻</button>
+        <button type="button" id="themeBtn" class="icon-btn" title="切换深浅玻璃主题" aria-label="切换主题">☀️</button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: OVERVIEW BENTO SANCTUARY ==================== -->
+    <main id="viewOverview" class="view-panel">
+      <!-- Hero Card with 2.5D Aura Trinity Concentric Rings -->
+      <section class="rb-bento-card hero-card rb-enter rb-d1">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="rb-shiny-text">AURA TRINITY PULSE · 健身 × 财务 × 专注同频</span>
+          </div>
+          <h1 id="heroGreeting" class="hero-title">你好，正在读取今日节律…</h1>
+          <p id="heroNarrative" class="hero-subtitle">汇聚三路自建服务的实时状态，不侵入原系统任何一行代码。</p>
+          <div class="hero-chips" id="heroChips"></div>
+        </div>
+
+        <div class="trinity-stage">
+          <div class="trinity-ring-wrap">
+            <svg class="trinity-svg" viewBox="0 0 180 180">
+              <defs>
+                <linearGradient id="gradFit" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#34D399" />
+                  <stop offset="100%" stop-color="#06B6D4" />
+                </linearGradient>
+                <linearGradient id="gradFin" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FBBF24" />
+                  <stop offset="100%" stop-color="#FB7185" />
+                </linearGradient>
+                <linearGradient id="gradTodo" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="100%" stop-color="#818CF8" />
+                </linearGradient>
+              </defs>
+              <!-- Outer Fitness Ring r=74 (C=464.96) -->
+              <circle class="ring-track" cx="90" cy="90" r="74" stroke-width="10.5" />
+              <circle id="ringFit" class="ring-prog" cx="90" cy="90" r="74" stroke="url(#gradFit)" stroke-width="10.5" stroke-dasharray="464.96" stroke-dashoffset="464.96" />
+              <!-- Middle Finance Ring r=57 (C=358.14) -->
+              <circle class="ring-track" cx="90" cy="90" r="57" stroke-width="10.5" />
+              <circle id="ringFin" class="ring-prog" cx="90" cy="90" r="57" stroke="url(#gradFin)" stroke-width="10.5" stroke-dasharray="358.14" stroke-dashoffset="358.14" />
+              <!-- Inner Focus Ring r=40 (C=251.33) -->
+              <circle class="ring-track" cx="90" cy="90" r="40" stroke-width="10.5" />
+              <circle id="ringTodo" class="ring-prog" cx="90" cy="90" r="40" stroke="url(#gradTodo)" stroke-width="10.5" stroke-dasharray="251.33" stroke-dashoffset="251.33" />
+            </svg>
+            <div class="trinity-core">
+              <span id="pulseScoreNum" class="trinity-score tabular rb-gradient-text">--</span>
+              <span class="trinity-label">生活脉搏</span>
+            </div>
+          </div>
+
+          <div class="trinity-legend">
+            <div class="legend-row">
+              <span class="legend-left"><span class="legend-dot" style="background:var(--fit)"></span>健身节律</span>
+              <strong id="legendFitPct" class="tabular">--%</strong>
+            </div>
+            <div class="legend-row">
+              <span class="legend-left"><span class="legend-dot" style="background:var(--fin)"></span>预算水位</span>
+              <strong id="legendFinPct" class="tabular">--%</strong>
+            </div>
+            <div class="legend-row">
+              <span class="legend-left"><span class="legend-dot" style="background:var(--todo)"></span>专注执行</span>
+              <strong id="legendTodoPct" class="tabular">--%</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12-Col Bento Matrix -->
+      <div class="bento-grid" id="bentoMatrix">
+        <!-- KPI 1: Workout -->
+        <article class="rb-bento-card spot-fit bento-pad col-4 clickable rb-enter rb-d2" data-drawer="workout">
+          <div class="card-head">
+            <span class="card-tag"><span class="domain-pip pip-fit"></span>健身打卡 · <span id="fitUserLabel">香布布</span></span>
+            <span class="card-action-link">训练明细 →</span>
+          </div>
+          <div class="kpi-main-row">
+            <div class="kpi-big tabular"><span id="kpiFitWeek">0</span><span style="font-size:1rem;font-weight:600;color:var(--ink-2)"> / <span id="kpiFitGoal">4</span> 次</span></div>
+            <span id="kpiFitBadge" class="kpi-badge badge-fit">本周进度</span>
+          </div>
+          <div id="kpiFitSub" class="kpi-sub">本周累计 0 分钟 · 本月 0 次训练</div>
+          <div class="progress-rail"><div id="barFit" class="progress-fill fill-fit" style="width:0%"></div></div>
+          <div class="kpi-foot">
+            <span id="kpiFitFootLeft">力量 0 · 有氧 0</span>
+            <span id="kpiFitFootRight" class="mono">--</span>
+          </div>
+        </article>
+
+        <!-- KPI 2: Finance (Suishouji) -->
+        <article class="rb-bento-card spot-fin bento-pad col-4 clickable rb-enter rb-d2" data-drawer="finance">
+          <div class="card-head">
+            <span class="card-tag"><span class="domain-pip pip-fin"></span>随手记 · 本月开销</span>
+            <span class="card-action-link">账单结构 →</span>
+          </div>
+          <div class="kpi-main-row">
+            <div id="kpiFinMonth" class="kpi-big tabular">¥0</div>
+            <span id="kpiFinBadge" class="kpi-badge badge-fin">预算 0%</span>
+          </div>
+          <div id="kpiFinSub" class="kpi-sub">今日 ¥0 · 日均 ¥0</div>
+          <div class="progress-rail"><div id="barFin" class="progress-fill fill-fin" style="width:0%"></div></div>
+          <div class="kpi-foot">
+            <span id="kpiFinFootLeft">预算 ¥3,500</span>
+            <span id="kpiFinFootRight" class="mono">0 笔</span>
+          </div>
+        </article>
+
+        <!-- KPI 3: Flash-Todo (Nianji) -->
+        <article class="rb-bento-card spot-todo bento-pad col-4 span-full-tablet clickable rb-enter rb-d3" data-drawer="todo">
+          <div class="card-head">
+            <span class="card-tag"><span class="domain-pip pip-todo"></span>念记 · 待办与闪念</span>
+            <span class="card-action-link">全部队列 →</span>
+          </div>
+          <div class="kpi-main-row">
+            <div class="kpi-big tabular"><span id="kpiTodoOpen">0</span><span style="font-size:1rem;font-weight:600;color:var(--ink-2)"> 项待办</span></div>
+            <span id="kpiTodoBadge" class="kpi-badge badge-todo">完成率 0%</span>
+          </div>
+          <div id="kpiTodoSub" class="kpi-sub">本周已完成 0 项 · 置顶 0 项</div>
+          <div class="progress-rail"><div id="barTodo" class="progress-fill fill-todo" style="width:0%"></div></div>
+          <div class="kpi-foot">
+            <span id="kpiTodoFootLeft">今日到期 0 项</span>
+            <span id="kpiTodoFootRight" class="mono">累计完成 0</span>
+          </div>
+        </article>
+
+        <!-- Row 2 Left (8 Cols): 365-Day Life Pulse Heatmap -->
+        <section class="rb-bento-card bento-pad col-8 rb-enter rb-d3">
+          <div class="card-head">
+            <span class="card-tag"><span class="domain-pip pip-fit"></span>年度生活脉搏热力图 · 三域融合 52 周</span>
+            <span id="hmSummaryBadge" class="mono" style="font-size:0.74rem;color:var(--ink-2)">年度活跃 -- 天</span>
+          </div>
+          <div id="heatmapScroll" class="heatmap-scroll">
+            <div id="heatmapGrid" class="heatmap-grid"></div>
+          </div>
+          <div class="heatmap-footer">
+            <span>评分规则：训练打卡 +2 · 完成待办 +1 · 理性记账 +1（悬停方格查看当日三域明细）</span>
+            <div class="hm-legend">
+              <span>静息</span>
+              <span class="hm-cell"></span>
+              <span class="hm-cell hm-l1"></span>
+              <span class="hm-cell hm-l2"></span>
+              <span class="hm-cell hm-l3"></span>
+              <span class="hm-cell hm-l4"></span>
+              <span>高能</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Row 2 Right (4 Cols): Today Focus Queue (AnimatedList) -->
+        <section class="rb-bento-card spot-todo bento-pad col-4 rb-enter rb-d4">
+          <div class="card-head">
+            <span class="card-tag"><span class="domain-pip pip-todo"></span>今日焦点队列</span>
+            <a id="todoJumpMini" href="https://todo.gtworkout.top" target="_blank" rel="noopener" class="card-action-link">去念记 ↗</a>
+          </div>
+          <div id="focusList" class="rb-list"></div>
+        </section>
+
+        <!-- Row 3 Left (7 Cols): Multi-Mode SVG Trend & Structure Studio -->
+        <section class="rb-bento-card bento-pad col-7 rb-enter rb-d5">
+          <div class="card-head" style="flex-wrap:wrap">
+            <span class="card-tag"><span class="domain-pip pip-fin"></span>多维节律曲线</span>
+            <div class="rb-pill-nav" id="chartModeNav">
+              <div class="rb-pill-indicator"></div>
+              <button type="button" class="rb-pill-btn active" data-cmode="dual">消费 × 训练</button>
+              <button type="button" class="rb-pill-btn" data-cmode="weight">体重趋势</button>
+              <button type="button" class="rb-pill-btn" data-cmode="cats">消费分类</button>
+            </div>
+          </div>
+          <div id="chartStage" class="chart-stage"></div>
+          <div id="chartCaption" class="kpi-foot" style="margin-top:10px"></div>
+        </section>
+
+        <!-- Row 3 Right (5 Cols): StarBorder AI Auto-Review Highlight -->
+        <section class="rb-bento-card spot-ai rb-star-border bento-pad col-5 rb-enter rb-d5">
+          <div class="rb-star-ring"></div>
+          <div class="card-head">
+            <span class="card-tag"><span class="domain-pip pip-ai"></span><span class="rb-shiny-text">AI 周期自动复盘</span></span>
+            <button type="button" id="openReviewsTabBtn" class="card-action-link">复盘中心 →</button>
+          </div>
+          <div id="homeReviewBox" class="review-prose" style="max-height:195px;overflow-y:auto;padding-right:4px"></div>
+          <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <span id="homeReviewMeta" class="mono" style="font-size:0.72rem;color:var(--ink-3)">每周日 21:00 自动归档</span>
+            <button type="button" id="quickGenWeeklyBtn" class="btn-ghost" style="padding:6px 13px;font-size:0.77rem">✨ 立即生成本周复盘</button>
+          </div>
+        </section>
+
+        <!-- Row 4: 3 × 2.5D TiltedCard + GlareHover Direct App Portals -->
+        <a id="portalWorkout" href="https://gtworkout.top" target="_blank" rel="noopener" class="rb-bento-card rb-tilt-card spot-fit portal-card col-4 rb-enter rb-d6">
+          <div class="rb-glare-layer"></div>
+          <div class="portal-icon" style="background:var(--fit-soft);color:var(--fit)">🏋️</div>
+          <div class="portal-info">
+            <div class="portal-title">打开健身工作台</div>
+            <div class="portal-domain mono">gtworkout.top · 记录力量与有氧</div>
+          </div>
+          <span class="portal-arrow">↗</span>
+        </a>
+
+        <a id="portalFinance" href="https://money.gtworkout.top" target="_blank" rel="noopener" class="rb-bento-card rb-tilt-card spot-fin portal-card col-4 rb-enter rb-d6">
+          <div class="rb-glare-layer"></div>
+          <div class="portal-icon" style="background:var(--fin-soft);color:var(--fin)">🪙</div>
+          <div class="portal-info">
+            <div class="portal-title">打开随手记</div>
+            <div class="portal-domain mono">money.gtworkout.top · 语音/截图记账</div>
+          </div>
+          <span class="portal-arrow">↗</span>
+        </a>
+
+        <a id="portalTodo" href="https://todo.gtworkout.top" target="_blank" rel="noopener" class="rb-bento-card rb-tilt-card spot-todo portal-card col-4 span-full-tablet rb-enter rb-d6">
+          <div class="rb-glare-layer"></div>
+          <div class="portal-icon" style="background:var(--todo-soft);color:var(--todo)">⚡</div>
+          <div class="portal-info">
+            <div class="portal-title">打开念记 Todo</div>
+            <div class="portal-domain mono">todo.gtworkout.top · 闪念速记与待办</div>
+          </div>
+          <span class="portal-arrow">↗</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 2: AI REVIEWS ARCHIVE STUDIO ==================== -->
+    <section id="viewReviews" class="view-panel hidden">
+      <div class="rb-bento-card spot-ai bento-pad" style="margin-bottom:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px">
+          <div>
+            <div class="hero-eyebrow"><span class="rb-shiny-text">WEEKLY & MONTHLY INSIGHTS · 自动复盘档案馆</span></div>
+            <h2 style="margin:0 0 6px;font-size:1.45rem;letter-spacing:-0.02em">三域生活自动复盘</h2>
+            <p style="margin:0;font-size:0.86rem;color:var(--ink-2)">每周日 21:00 与每月 1 日 09:00 自动汇总健身、账本与念记数据生成复盘并弹窗提醒。</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" id="genWeeklyBtn" class="btn-primary">✨ 生成本周复盘</button>
+            <button type="button" id="genMonthlyBtn" class="btn-ghost">🌙 生成本月复盘</button>
+          </div>
+        </div>
+      </div>
+      <div id="reviewsTimeline" class="rb-list" style="gap:14px"></div>
+    </section>
+
+    <!-- ==================== TAB 3: NATIVE PWA WEBPUSH CENTER ==================== -->
+    <section id="viewPush" class="view-panel hidden">
+      <div class="bento-grid">
+        <div class="rb-bento-card rb-star-border bento-pad col-7">
+          <div class="rb-star-ring"></div>
+          <div class="hero-eyebrow"><span class="rb-shiny-text">NATIVE PWA WEBPUSH · 零第三方原生网页/App 弹窗通知</span></div>
+          <h2 style="margin:0 0 8px;font-size:1.4rem;letter-spacing:-0.02em">设备弹窗消息中心</h2>
+          <p style="margin:0 0 18px;font-size:0.86rem;color:var(--ink-2);line-height:1.6">
+            基于浏览器与 iOS 主屏幕 Web App 原生加密推送（RFC 8291 VAPID），不经过微信、飞书或任何第三方平台，服务器直接向你的手机和电脑弹系统通知。
+          </p>
+
+          <div id="pushStatusBanner" class="rb-list-item" style="margin-bottom:18px;padding:14px 16px">
+            <div>
+              <div id="pushStatusTitle" style="font-weight:700;font-size:0.92rem">正在检测当前设备推送权限…</div>
+              <div id="pushStatusDesc" style="font-size:0.78rem;color:var(--ink-2);margin-top:3px">--</div>
+            </div>
+            <span id="pushSubCountBadge" class="kpi-badge badge-todo mono">0 台设备</span>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" id="togglePushSubBtn" class="btn-primary">🔔 开启本机弹窗通知</button>
+            <button type="button" id="testPushBtn" class="btn-ghost">⚡ 立即弹一条测试消息</button>
+          </div>
+        </div>
+
+        <div class="rb-bento-card bento-pad col-5">
+          <div class="card-head">
+            <span class="card-tag"><span class="domain-pip pip-todo"></span>自动提醒策略</span>
+          </div>
+
+          <div class="pref-row">
+            <div>
+              <div style="font-size:0.88rem;font-weight:650">每日晚间生活脉搏小结</div>
+              <div style="font-size:0.76rem;color:var(--ink-2)">汇总当日训练、开销与待办脉搏分</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="prefDailyDigest" checked />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="pref-row">
+            <div>
+              <div style="font-size:0.88rem;font-weight:650">每日推送时间</div>
+              <div style="font-size:0.76rem;color:var(--ink-2)">服务器本地时间定时触发</div>
+            </div>
+            <input type="time" id="prefDailyTime" value="21:30" style="background:var(--glass-bg-subtle);border:1px solid var(--glass-border-strong);border-radius:10px;padding:5px 10px" />
+          </div>
+
+          <div class="pref-row">
+            <div>
+              <div style="font-size:0.88rem;font-weight:650">新周报 / 月报出炉弹窗</div>
+              <div style="font-size:0.76rem;color:var(--ink-2)">AI 复盘归档完成后立即通知</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="prefReviewPush" checked />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="pref-row">
+            <div>
+              <div style="font-size:0.88rem;font-weight:650">念记逾期事项预警</div>
+              <div style="font-size:0.76rem;color:var(--ink-2)">晚间小结中重点提示未完成逾期项</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="prefOverdueAlert" checked />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating macOS Glass Dock (React Bits Dock) -->
+  <div class="dock-wrap">
+    <nav id="floatingDock" class="rb-dock" aria-label="主导航">
+      <button type="button" class="rb-dock-item active" data-nav="overview">
+        <span>🌌</span><span class="dock-label">总览</span>
+      </button>
+      <button type="button" class="rb-dock-item" data-drawer-open="workout">
+        <span>🏋️</span><span class="dock-label">健身</span>
+      </button>
+      <button type="button" class="rb-dock-item" data-drawer-open="finance">
+        <span>🪙</span><span class="dock-label">账单</span>
+      </button>
+      <button type="button" class="rb-dock-item" data-drawer-open="todo">
+        <span>⚡</span><span class="dock-label">待办</span>
+      </button>
+      <button type="button" class="rb-dock-item" data-nav="reviews">
+        <span>✨</span><span class="dock-label">复盘</span>
+      </button>
+      <button type="button" class="rb-dock-item" data-nav="push">
+        <span>🔔</span><span class="dock-label">推送</span>
+        <span id="dockPushDot" class="dock-dot hidden"></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Frosted Glass Drill-Down Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="drawerSheet" class="drawer-sheet rb-glass-surface hidden" aria-modal="true" role="dialog">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px">
+      <div>
+        <div id="drawerEyebrow" class="mono" style="font-size:0.72rem;color:var(--ink-2);text-transform:uppercase">DOMAIN DETAIL</div>
+        <h3 id="drawerTitle" style="margin:2px 0 0;font-size:1.22rem;letter-spacing:-0.02em">详情</h3>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <a id="drawerJumpBtn" href="#" target="_blank" rel="noopener" class="btn-ghost" style="padding:6px 12px;font-size:0.76rem;text-decoration:none">打开原应用 ↗</a>
+        <button type="button" id="drawerCloseBtn" class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <script src="/reactbits.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
