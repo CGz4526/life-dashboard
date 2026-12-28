@@ -18,6 +18,7 @@ const zlib = require('node:zlib');
 
 const { generateVapidKeys, sendWebPush } = require('./webpush');
 const { toDateStr, getMondayStr, buildDashboardSnapshot } = require('./adapters');
+const { createUnifiedAuth } = require('./unified-auth');
 
 const ROOT = __dirname;
 loadEnvFile(path.join(ROOT, '.env'));
@@ -67,6 +68,15 @@ const PUSH_STATE_FILE = path.join(DATA_DIR, 'push-state.json');
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(BACKUP_DIR, { recursive: true });
+
+const unifiedAuth = createUnifiedAuth({
+  appRoot: ROOT,
+  fallbackPassword: APP_PASSWORD,
+  fallbackUsername: CONFIG.workoutPrimaryUser || 'cangyue',
+  workoutDbContainer: CONFIG.workoutDbContainer,
+  workoutDbUser: CONFIG.workoutDbUser,
+  workoutDbName: CONFIG.workoutDbName,
+});
 
 // ---------- 基础工具 ----------
 function loadEnvFile(filePath) {
@@ -234,13 +244,7 @@ function parseCookies(req) {
 }
 
 function isRequestAuthed(req) {
-  if (!APP_PASSWORD) return true;
-  const authHeader = String(req.headers.authorization || '');
-  if (authHeader.startsWith('Bearer ')) {
-    if (verifyAuthToken(authHeader.slice(7).trim())) return true;
-  }
-  const cookies = parseCookies(req);
-  return verifyAuthToken(cookies[COOKIE_NAME]);
+  return unifiedAuth.isRequestAuthed(req);
 }
 
 // ---------- AI 周报 / 月报复盘引擎 ----------
@@ -526,6 +530,7 @@ const STATIC_ALLOWLIST = new Set([
   '/index.html',
   '/styles.css',
   '/reactbits.js',
+  '/account-ui.js',
   '/app.js',
   '/sw.js',
   '/manifest.webmanifest',
@@ -645,56 +650,12 @@ const server = http.createServer(async (req, res) => {
 
     // 健康检查（供 systemd / Nginx 探活，不暴露隐私数据）
     if (pathname === '/api/health' && method === 'GET') {
-      sendJson(req, res, 200, { ok: true, service: 'life-dashboard', time: Date.now() });
+      sendJson(req, res, 200, { ok: true, service: 'life-dashboard', version: 'v1.1.0', time: Date.now() });
       return;
     }
 
-    // 鉴权状态
-    if (pathname === '/api/auth/status' && method === 'GET') {
-      sendJson(req, res, 200, {
-        passwordRequired: Boolean(APP_PASSWORD),
-        authenticated: isRequestAuthed(req),
-      });
-      return;
-    }
-
-    // 登录解锁
-    if (pathname === '/api/auth/login' && method === 'POST') {
-      const ip = getClientIp(req);
-      const rec = loginAttempts.get(ip) || { count: 0, lockedUntil: 0 };
-      if (rec.lockedUntil > Date.now()) {
-        const waitSec = Math.ceil((rec.lockedUntil - Date.now()) / 1000);
-        sendJson(req, res, 429, { error: `尝试过多，请 ${waitSec} 秒后再试` });
-        return;
-      }
-
-      const body = await readBodyJson(req);
-      const inputPw = String(body.password || '').trim();
-      if (!APP_PASSWORD || inputPw === APP_PASSWORD) {
-        loginAttempts.delete(ip);
-        const token = createAuthToken();
-        const isSecure =
-          req.headers['x-forwarded-proto'] === 'https' ||
-          String(req.headers.host || '').endsWith('.gtworkout.top');
-        const cookieStr = `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; Max-Age=${90 * 86400}; HttpOnly; SameSite=Lax${isSecure ? '; Secure' : ''}`;
-        sendJson(req, res, 200, { ok: true, token }, { 'Set-Cookie': cookieStr });
-        return;
-      }
-
-      rec.count += 1;
-      if (rec.count >= 6) {
-        rec.lockedUntil = Date.now() + 60 * 1000;
-        rec.count = 0;
-      }
-      loginAttempts.set(ip, rec);
-      sendJson(req, res, 401, { error: '访问密码不正确' });
-      return;
-    }
-
-    // 退出登录
-    if (pathname === '/api/auth/logout' && method === 'POST') {
-      const clearCookie = `${COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`;
-      sendJson(req, res, 200, { ok: true }, { 'Set-Cookie': clearCookie });
+    // 统一账号、跨站 SSO 登录/登出、个人资料与头像上传/访问
+    if (await unifiedAuth.handleAccountRoutes(req, res, pathname, method)) {
       return;
     }
 
@@ -711,8 +672,10 @@ const server = http.createServer(async (req, res) => {
         const forceRefresh = urlObj.searchParams.get('refresh') === '1';
         const snapshot = await buildDashboardSnapshot(CONFIG, { range, forceRefresh });
         const reviews = loadReviewsStore();
+        const account = unifiedAuth.publicUser(unifiedAuth.loadAccount());
         sendJson(req, res, 200, {
           ...snapshot,
+          account,
           latestReview: reviews[0] || null,
           reviewsCount: reviews.length,
           aiConfigured: Boolean(CONFIG.aiApiKey),

@@ -4,6 +4,7 @@
 (function () {
   'use strict';
 
+  const APP_VERSION = 'v1.1.0';
   const TOKEN_STORAGE_KEY = 'aura_dash_token_v1';
   const THEME_STORAGE_KEY = 'aura_dash_theme_v1';
 
@@ -13,6 +14,7 @@
     range: '30d',
     chartMode: 'dual', // 'dual' | 'weight' | 'cats'
     activeTab: 'overview', // 'overview' | 'reviews' | 'push'
+    user: null,
     snapshot: null,
     reviews: [],
     pushStatus: null,
@@ -21,6 +23,56 @@
   };
 
   const $ = (id) => document.getElementById(id);
+
+  function renderUserIdentity(user) {
+    state.user = user || state.user || { username: 'cangyue', displayName: '香布布', avatar: '', bio: '' };
+    const u = state.user;
+    const shownName = u.displayName || u.username || '香布布';
+    if (window.UnifiedAccountUI) {
+      if ($('topbarAvatar')) $('topbarAvatar').innerHTML = window.UnifiedAccountUI.renderAvatarHtml(u, 24);
+      if ($('sidebarAvatar')) $('sidebarAvatar').innerHTML = window.UnifiedAccountUI.renderAvatarHtml(u, 38);
+    }
+    if ($('topbarUserName')) $('topbarUserName').textContent = shownName;
+    if ($('sidebarDisplayName')) $('sidebarDisplayName').textContent = shownName;
+    if ($('sidebarBio')) $('sidebarBio').textContent = u.bio ? u.bio : `@${u.username || 'cangyue'} · 编辑资料`;
+    if ($('heroBio')) {
+      if (u.bio) {
+        $('heroBio').textContent = u.bio;
+        $('heroBio').classList.remove('hidden');
+      } else {
+        $('heroBio').classList.add('hidden');
+      }
+    }
+    if (state.snapshot && $('heroGreeting')) {
+      $('heroGreeting').textContent = `${getTimeGreeting()}，${shownName}`;
+    }
+  }
+
+  const accountModal = window.UnifiedAccountUI
+    ? window.UnifiedAccountUI.createAccountModal({
+        currentAppId: 'home',
+        getToken: () => state.token,
+        setToken: (t) => {
+          state.token = t || '';
+          if (t) localStorage.setItem(TOKEN_STORAGE_KEY, t);
+          else localStorage.removeItem(TOKEN_STORAGE_KEY);
+        },
+        onUserUpdated: (user) => {
+          renderUserIdentity(user);
+        },
+        onLogout: () => {
+          showLockScreen(true);
+        },
+        onToast: (msg) => showToast(msg),
+      })
+    : null;
+
+  if ($('topbarProfileBtn')) {
+    $('topbarProfileBtn').addEventListener('click', () => accountModal && accountModal.open(state.user));
+  }
+  if ($('sidebarProfileBtn')) {
+    $('sidebarProfileBtn').addEventListener('click', () => accountModal && accountModal.open(state.user));
+  }
 
   window.ReactBits.initMagicBento(document);
   window.ReactBits.initDock($('floatingDock'));
@@ -145,23 +197,25 @@
   $('lockForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('lockError').textContent = '';
+    const username = $('lockUsername') ? $('lockUsername').value.trim() : 'cangyue';
     const pw = $('lockInput').value.trim();
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch('/api/account/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ password: pw }),
+        body: JSON.stringify({ username, password: pw }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        $('lockError').textContent = data.error || '密码错误';
+        $('lockError').textContent = data.error || '用户名或密码错误';
         return;
       }
       if (data.token) {
         state.token = data.token;
         localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
       }
+      if (data.user) renderUserIdentity(data.user);
       $('lockInput').value = '';
       showLockScreen(false);
       await loadDashboard(true);
@@ -202,10 +256,17 @@
       $('jumpWorkoutTop').href = links.workout;
       $('jumpFinanceTop').href = links.finance;
       $('jumpTodoTop').href = links.todo;
+      if ($('sideJumpWorkout')) $('sideJumpWorkout').href = links.workout;
+      if ($('sideJumpFinance')) $('sideJumpFinance').href = links.finance;
+      if ($('sideJumpTodo')) $('sideJumpTodo').href = links.todo;
+    }
+
+    if (snap.account) {
+      renderUserIdentity(snap.account);
     }
 
     // 1. 顶部问候与今日一句话速览标签
-    const displayName = workout.user?.display_name || '香布布';
+    const displayName = (snap.account && snap.account.displayName) || workout.user?.display_name || '香布布';
     window.ReactBits.blurText(
       $('heroGreeting'),
       `${getTimeGreeting()}，${displayName}`,
@@ -232,9 +293,8 @@
     // 4. 当前未完成念记 Todo 卡片
     renderPendingTodosCard(todo);
 
-    // 5. 近期趋势图、AI 复盘、年度打卡日历
+    // 5. 近期趋势图、年度打卡日历
     renderChart();
-    renderHomeReviewBox(snap.latestReview);
     renderHeatmap(snap.heatmap);
   }
 
@@ -405,7 +465,7 @@
     const caption = $('chartCaption');
 
     const W = Math.max(240, Math.round(stage.clientWidth || 310));
-    const H = 192;
+    const H = window.innerWidth >= 1024 ? 236 : 192;
 
     if (state.chartMode === 'dual') {
       const series = snap.trends || [];
@@ -622,18 +682,8 @@
   $('heatmapGrid').addEventListener('pointerleave', () => tooltipEl.classList.add('hidden'));
   document.addEventListener('scroll', () => tooltipEl.classList.add('hidden'), { passive: true });
 
-  // ---------- 复盘展示 ----------
-  function renderHomeReviewBox(review) {
-    const box = $('homeReviewBox');
-    const meta = $('homeReviewMeta');
-    if (!review) {
-      box.innerHTML = `<p style="color:var(--ink-2);margin-top:4px">尚未生成周期复盘，点击下方按钮即可汇总近期健身、记账与待办情况。</p>`;
-      meta.textContent = '每周日 21:00 自动生成';
-      return;
-    }
-    box.innerHTML = renderMarkdownLite(review.markdown);
-    meta.textContent = `${review.date} · ${review.engine}`;
-  }
+  // ---------- 复盘展示（保留空安全函数供复盘生成回调） ----------
+  function renderHomeReviewBox() {}
 
   // ---------- 历史档案抽屉 ----------
   function openDrawer(domain) {
@@ -800,6 +850,16 @@
   $('drawerCloseBtn').addEventListener('click', closeDrawer);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeDrawer();
+    if (
+      (e.key === 'r' || e.key === 'R') &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      !/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || '')
+    ) {
+      loadDashboard(true);
+      showToast('已刷新今日最新数据');
+    }
   });
 
   document.querySelectorAll('[data-drawer]').forEach((el) => {
@@ -810,14 +870,14 @@
     btn.addEventListener('click', () => openDrawer(btn.dataset.drawerOpen));
   });
 
-  // ---------- 底部导航切换 ----------
+  // ---------- 底部导航 & 桌面侧边栏切换 ----------
   function switchTab(tab) {
     state.activeTab = tab;
     $('viewOverview').classList.toggle('hidden', tab !== 'overview');
     $('viewReviews').classList.toggle('hidden', tab !== 'reviews');
     $('viewPush').classList.toggle('hidden', tab !== 'push');
 
-    document.querySelectorAll('#floatingDock .rb-dock-item[data-nav]').forEach((b) => {
+    document.querySelectorAll('[data-nav]').forEach((b) => {
       b.classList.toggle('active', b.dataset.nav === tab);
     });
 
@@ -832,10 +892,9 @@
     if (tab === 'push') refreshPushUi();
   }
 
-  document.querySelectorAll('#floatingDock .rb-dock-item[data-nav]').forEach((btn) => {
+  document.querySelectorAll('[data-nav]').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.nav));
   });
-  $('openReviewsTabBtn').addEventListener('click', () => switchTab('reviews'));
 
   // ---------- 图表胶囊切换 ----------
   document.querySelectorAll('#rangePillNav .rb-pill-btn').forEach((btn) => {
@@ -934,7 +993,9 @@
     }
   }
 
-  $('quickGenWeeklyBtn').addEventListener('click', (e) => triggerGenerateReview('weekly', e.currentTarget));
+  if ($('quickGenWeeklyBtn')) {
+    $('quickGenWeeklyBtn').addEventListener('click', (e) => triggerGenerateReview('weekly', e.currentTarget));
+  }
   $('genWeeklyBtn').addEventListener('click', (e) => triggerGenerateReview('weekly', e.currentTarget));
   $('genMonthlyBtn').addEventListener('click', (e) => triggerGenerateReview('monthly', e.currentTarget));
 
@@ -1101,7 +1162,8 @@
     }
 
     try {
-      const auth = await apiFetch('/api/auth/status');
+      const auth = await apiFetch('/api/account/me');
+      if (auth.user) renderUserIdentity(auth.user);
       if (auth.passwordRequired && !auth.authenticated) {
         showLockScreen(true);
         return;

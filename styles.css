@@ -1638,3 +1638,254 @@ input {
     font-size: 0.71rem;
   }
 }
+
+/* ---------- Version Badge, Profile Trigger & Desktop Sidebar ---------- */
+.version-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 0.67rem;
+  font-weight: 600;
+  color: var(--ink-3);
+  background-color: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.profile-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 10px 0 5px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background-color: var(--glass-bg-subtle);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.profile-trigger-btn:hover {
+  background-color: var(--glass-hover);
+  border-color: var(--glass-border-strong);
+}
+
+.profile-trigger-name {
+  font-size: 0.78rem;
+  font-weight: 620;
+  max-width: 84px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.greeting-bio {
+  margin: -4px 0 11px;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+
+.pc-sidebar {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .profile-trigger-name {
+    display: none;
+  }
+  .profile-trigger-btn {
+    padding: 0 4px;
+    width: 34px;
+    justify-content: center;
+  }
+}
+
+/* ---------- PC Desktop Workspace Adaptation (>= 1024px) ---------- */
+@media (min-width: 1024px) {
+  .pc-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 248px;
+    padding: 20px 16px;
+    background-color: var(--bg-elevated);
+    border-right: 1px solid var(--glass-border);
+    z-index: 60;
+    overflow-y: auto;
+  }
+
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 2px 4px;
+  }
+
+  .sidebar-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 16px;
+    background-color: var(--glass-bg-subtle);
+    border: 1px solid var(--glass-border);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+  }
+
+  .sidebar-profile-card:hover {
+    background-color: var(--glass-hover);
+    border-color: var(--glass-border-strong);
+    transform: translateY(-1px);
+  }
+
+  .sidebar-profile-meta {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .sidebar-profile-meta strong {
+    font-size: 0.88rem;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sidebar-profile-meta small {
+    font-size: 0.72rem;
+    color: var(--ink-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sidebar-profile-arrow {
+    font-size: 1.05rem;
+    color: var(--ink-3);
+    flex-shrink: 0;
+  }
+
+  .sidebar-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sidebar-section-label {
+    font-size: 0.69rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 4px 10px 4px;
+  }
+
+  .sidebar-nav-btn,
+  .sidebar-app-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .sidebar-app-link {
+    justify-content: space-between;
+  }
+
+  .sidebar-nav-btn:hover,
+  .sidebar-app-link:hover {
+    background-color: var(--glass-bg-subtle);
+    color: var(--ink-1);
+  }
+
+  .sidebar-nav-btn.active {
+    background-color: var(--todo-soft);
+    color: var(--todo);
+    border-color: rgba(56, 189, 248, 0.22);
+  }
+
+  .sidebar-apps-section {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--glass-border);
+  }
+
+  .dock-wrap {
+    display: none;
+  }
+
+  .app-shell {
+    margin-left: 248px;
+    width: calc(100% - 248px);
+    max-width: 1380px;
+    padding: 20px 30px 44px;
+  }
+
+  .mobile-only-icon {
+    display: none;
+  }
+
+  .topbar {
+    padding: 13px 20px;
+    margin-bottom: 16px;
+  }
+
+  .bento-grid {
+    gap: 18px;
+  }
+
+  .bento-pad {
+    padding: 24px;
+  }
+
+  .chart-stage,
+  .chart-svg {
+    min-height: 236px;
+    height: 236px;
+  }
+
+  .heatmap-grid {
+    grid-template-rows: repeat(7, 14px);
+    grid-auto-columns: 14px;
+    gap: 4px;
+  }
+
+  .hm-cell {
+    width: 14px;
+    height: 14px;
+    border-radius: 3.5px;
+  }
+
+  .drawer-sheet {
+    width: min(520px, calc(100vw - 48px));
+  }
+}
+
+@media (min-width: 1280px) {
+  .todo-grid-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
