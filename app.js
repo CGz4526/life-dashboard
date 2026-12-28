@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = 'v1.1.1';
+  const APP_VERSION = 'v1.1.2';
   const TOKEN_STORAGE_KEY = 'aura_dash_token_v1';
   const THEME_STORAGE_KEY = 'aura_dash_theme_v1';
 
@@ -1183,5 +1183,47 @@
     }
   }
 
+  // ---------- Mobile Soft-Keyboard Viewport Lift ----------
+  function syncKeyboardViewport() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const layoutH = window.innerHeight || document.documentElement.clientHeight || 0;
+    const rawOffset = Math.max(0, Math.round(layoutH - (vv.height + vv.offsetTop)));
+    const kbOpen = layoutH - vv.height > 80;
+    document.documentElement.style.setProperty('--kb-offset', `${kbOpen ? rawOffset : 0}px`);
+    document.documentElement.style.setProperty('--vv-height', `${Math.round(vv.height)}px`);
+    document.documentElement.classList.toggle('kb-open', kbOpen);
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncKeyboardViewport);
+    window.visualViewport.addEventListener('scroll', syncKeyboardViewport);
+  }
+
+  document.addEventListener('focusin', (e) => {
+    const t = e.target;
+    if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    if (['checkbox', 'radio', 'file', 'button', 'submit'].includes(String(t.type || '').toLowerCase())) return;
+    syncKeyboardViewport();
+    setTimeout(() => {
+      syncKeyboardViewport();
+      if (window.innerWidth < 960 && document.activeElement === t) {
+        try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {}
+      }
+    }, 150);
+    setTimeout(() => {
+      syncKeyboardViewport();
+      if (window.innerWidth < 960 && document.activeElement === t) {
+        try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {}
+      }
+    }, 360);
+  });
+
+  document.addEventListener('focusout', () => {
+    setTimeout(syncKeyboardViewport, 130);
+    setTimeout(syncKeyboardViewport, 320);
+  });
+
+  syncKeyboardViewport();
   init();
 })();

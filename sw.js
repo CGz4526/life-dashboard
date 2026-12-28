@@ -3,14 +3,14 @@
  */
 'use strict';
 
-const CACHE_NAME = 'aura-sanctuary-v5';
+const CACHE_NAME = 'aura-sanctuary-v6';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=111',
-  '/reactbits.js?v=111',
-  '/account-ui.js?v=111',
-  '/app.js?v=111',
+  '/styles.css?v=112',
+  '/reactbits.js?v=112',
+  '/account-ui.js?v=112',
+  '/app.js?v=112',
   '/manifest.webmanifest',
   '/icons/favicon.svg',
   '/icons/icon-192.png',

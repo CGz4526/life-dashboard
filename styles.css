@@ -1630,6 +1630,18 @@ input {
   .lock-overlay {
     padding: 18px;
   }
+  :root.kb-open .lock-overlay {
+    align-items: flex-start;
+    padding-top: 20px;
+    padding-bottom: calc(20px + var(--kb-offset, 0px));
+  }
+  :root.kb-open .drawer-sheet {
+    max-height: calc(var(--vv-height, 85dvh) - 12px);
+    bottom: var(--kb-offset, 0px);
+  }
+  :root.kb-open .app-shell {
+    padding-bottom: calc(var(--kb-offset, 0px) + 96px);
+  }
   .auth-shell {
     width: min(460px, 100%);
     grid-template-columns: 1fr;
