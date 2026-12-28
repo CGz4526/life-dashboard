@@ -1,6 +1,5 @@
 /**
- * Aura Sanctuary · 个人生活总控台前端主控逻辑
- * 连接三路只读聚合 API、驱动 React Bits 视觉组件、SVG 趋势图表、下钻玻璃抽屉与原生 PWA WebPush
+ * Aura Sanctuary · 个人生活总控台前端主控逻辑 (iOS Mobile-First 纯色版)
  */
 (function () {
   'use strict';
@@ -25,24 +24,19 @@
 
   const $ = (id) => document.getElementById(id);
 
-  // ---------- React Bits Background Instances ----------
-  const auroraBg = window.ReactBits.initAurora($('auroraCanvas'));
-  const dotGridBg = window.ReactBits.initDotGrid($('dotGridCanvas'));
   window.ReactBits.initMagicBento(document);
   window.ReactBits.bindTiltedCards(document);
   window.ReactBits.initDock($('floatingDock'));
   window.ReactBits.initClickSpark();
 
-  // ---------- Theme Handling ----------
+  // ---------- Pure Solid Theme Handling ----------
   function applyTheme(theme) {
     state.theme = theme === 'light' ? 'light' : 'dark';
     localStorage.setItem(THEME_STORAGE_KEY, state.theme);
     const isLight = state.theme === 'light';
     document.documentElement.classList.toggle('light', isLight);
     $('themeBtn').textContent = isLight ? '🌙' : '☀️';
-    $('metaThemeColor').setAttribute('content', isLight ? '#f3f5fa' : '#070a11');
-    auroraBg.setActive(!isLight);
-    dotGridBg.setActive(isLight);
+    $('metaThemeColor').setAttribute('content', isLight ? '#f2f4f7' : '#0b0d12');
   }
   applyTheme(state.theme);
 
@@ -58,7 +52,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
   }
 
   function escapeHtml(str) {
@@ -95,16 +89,18 @@
 
     for (const raw of lines) {
       const line = raw.trim();
-      if (!line) {
+      if (!line || line === '---') {
         closeLists();
         continue;
       }
-      if (line.startsWith('### ')) {
+      const h4Match = line.match(/^#{4,6}\s+(.+)$/);
+      const h3Match = line.match(/^#{1,3}\s+(.+)$/);
+      if (h4Match) {
         closeLists();
-        html.push(`<h3><span>✦</span>${inlineFormat(line.slice(4))}</h3>`);
-      } else if (line.startsWith('## ')) {
+        html.push(`<h4>${inlineFormat(h4Match[1])}</h4>`);
+      } else if (h3Match) {
         closeLists();
-        html.push(`<h3>${inlineFormat(line.slice(3))}</h3>`);
+        html.push(`<h3><span>✦</span>${inlineFormat(h3Match[1])}</h3>`);
       } else if (line.startsWith('- ') || line.startsWith('* ')) {
         if (inOl) { html.push('</ol>'); inOl = false; }
         if (!inUl) { html.push('<ul>'); inUl = true; }
@@ -180,14 +176,12 @@
     }
   });
 
-  // ---------- Ring Setter ----------
   function setRingProgress(circleEl, circumference, pct) {
     const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
     const offset = circumference * (1 - clamped / 100);
     circleEl.style.strokeDashoffset = offset.toFixed(2);
   }
 
-  // ---------- Greeting Helper ----------
   function getTimeGreeting() {
     const h = new Date().getHours();
     if (h < 6) return '夜深了';
@@ -206,7 +200,6 @@
     return Math.ceil(((dt - yearStart) / 86400000 + 1) / 7);
   }
 
-  // ---------- Render User PillNav ----------
   function renderUserPillNav(users, currentUsername) {
     const nav = $('userPillNav');
     if (!Array.isArray(users) || users.length <= 1) {
@@ -214,7 +207,6 @@
       return;
     }
     nav.classList.remove('hidden');
-    const existingBtns = Array.from(nav.querySelectorAll('.rb-pill-btn'));
     const keySig = users.map((u) => u.normalized_username).join(',');
     if (nav.dataset.sig !== keySig) {
       nav.dataset.sig = keySig;
@@ -245,7 +237,6 @@
     state.snapshot = snap;
     const { pulse, workout, finance, todo, links } = snap;
 
-    // Topbar sync badge & date
     const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
     const [yy, mm, dd] = snap.today.split('-').map(Number);
     const wkDay = weekdays[new Date(yy, mm - 1, dd).getDay()];
@@ -254,13 +245,12 @@
     const syncPill = $('syncPill');
     if (snap.isAnyMock) {
       syncPill.classList.add('mock');
-      $('syncText').textContent = 'LOCAL MOCK 演示';
+      $('syncText').textContent = 'MOCK';
     } else {
       syncPill.classList.remove('mock');
-      $('syncText').textContent = 'LIVE 三源实时';
+      $('syncText').textContent = '实时';
     }
 
-    // External links
     if (links) {
       $('portalWorkout').href = links.workout;
       $('portalFinance').href = links.finance;
@@ -270,7 +260,6 @@
 
     renderUserPillNav(workout.users, workout.currentUser.normalized_username);
 
-    // Hero BlurText Greeting + Narrative
     const displayName = workout.currentUser.display_name || workout.currentUser.normalized_username;
     const pulseMood =
       pulse.score >= 82
@@ -281,41 +270,40 @@
     window.ReactBits.blurText(
       $('heroGreeting'),
       `${getTimeGreeting()}，${displayName} · ${pulseMood}`,
-      { by: 'words', delay: 65 }
+      { by: 'words', delay: 55 }
     );
 
     const narrativeParts = [
-      `本周已完成 ${workout.weekSessions}/${workout.weeklyGoal} 次训练（${workout.weekMinutes} 分钟）`,
-      `本月随手记累计 ¥${formatMoney(finance.monthSpent)}（预算水位 ${finance.budgetUsedPct}%）`,
+      `本周训练 ${workout.weekSessions}/${workout.weeklyGoal} 次（${workout.weekMinutes} 分钟）`,
+      `本月支出 ¥${formatMoney(finance.monthSpent)}（预算 ${finance.budgetUsedPct}%）`,
       todo.overdueCount > 0
-        ? `念记有 ${todo.overdueCount} 项逾期与 ${todo.pendingCount} 项待办等待收尾。`
-        : `念记保持零逾期，剩余 ${todo.pendingCount} 项待办从容推进。`,
+        ? `念记有 ${todo.overdueCount} 项逾期与 ${todo.pendingCount} 项待办。`
+        : `念记零逾期，剩余 ${todo.pendingCount} 项待办。`,
     ];
     $('heroNarrative').textContent = narrativeParts.join('，');
 
-    // Hero Stat Chips
     const chips = [
-      `<span class="stat-chip">🔥 连续自律 <strong class="tabular">${pulse.currentStreak} 天</strong></span>`,
-      `<span class="stat-chip">📅 年度活跃 <strong class="tabular">${pulse.activeDaysYear} 天</strong></span>`,
+      `<span class="stat-chip">🔥 连胜 <strong class="tabular">${pulse.currentStreak} 天</strong></span>`,
+      `<span class="stat-chip">📅 年活跃 <strong class="tabular">${pulse.activeDaysYear} 天</strong></span>`,
     ];
     if (workout.latestWeight) {
       const sign = workout.weightDelta > 0 ? `+${workout.weightDelta}` : `${workout.weightDelta}`;
       chips.push(
-        `<span class="stat-chip">⚖️ 最近体重 <strong class="tabular">${workout.latestWeight} kg</strong> (${sign})</span>`
+        `<span class="stat-chip">⚖️ <strong class="tabular">${workout.latestWeight} kg</strong> (${sign})</span>`
       );
     }
     if (workout.moods && workout.moods.length > 0) {
       const m = workout.moods[0];
       chips.push(
-        `<span class="stat-chip">${escapeHtml(m.mood_emoji)} ${escapeHtml(m.display_name)}${m.mood_text ? `：<strong>${escapeHtml(m.mood_text)}</strong>` : ''}</span>`
+        `<span class="stat-chip">${escapeHtml(m.mood_emoji)} ${escapeHtml(m.display_name)}${m.mood_text ? ` · ${escapeHtml(m.mood_text)}` : ''}</span>`
       );
     }
     $('heroChips').innerHTML = chips.join('');
 
-    // Aura Trinity Rings & CountUp Pulse Score
-    setRingProgress($('ringFit'), 464.96, pulse.rings.workout);
-    setRingProgress($('ringFin'), 358.14, pulse.rings.finance);
-    setRingProgress($('ringTodo'), 251.33, pulse.rings.todo);
+    // Concentric Trinity Rings (200x200 viewBox: r=85 -> 534.07, r=68 -> 427.26, r=51 -> 320.44)
+    setRingProgress($('ringFit'), 534.07, pulse.rings.workout);
+    setRingProgress($('ringFin'), 427.26, pulse.rings.finance);
+    setRingProgress($('ringTodo'), 320.44, pulse.rings.todo);
     window.ReactBits.countUp($('pulseScoreNum'), pulse.score, { decimals: 0 });
     window.ReactBits.countUp($('legendFitPct'), pulse.rings.workout, { suffix: '%', decimals: 0 });
     window.ReactBits.countUp($('legendFinPct'), pulse.rings.finance, { suffix: '%', decimals: 0 });
@@ -329,11 +317,11 @@
       workout.daysSinceLastWorkout === 0
         ? '今日已练 ✓'
         : workout.daysSinceLastWorkout !== null
-          ? `距上次 ${workout.daysSinceLastWorkout} 天`
+          ? `间隔 ${workout.daysSinceLastWorkout} 天`
           : '准备开练';
-    $('kpiFitSub').textContent = `本周累计 ${workout.weekMinutes} 分钟 · 本月 ${workout.monthSessions} 次 (${workout.monthMinutes} min)`;
+    $('kpiFitSub').textContent = `本周 ${workout.weekMinutes} 分钟 · 本月 ${workout.monthSessions} 次 (${workout.monthMinutes} min)`;
     $('barFit').style.width = `${Math.min(100, Math.round((workout.weekSessions / workout.weeklyGoal) * 100))}%`;
-    $('kpiFitFootLeft').textContent = `本月力量 ${workout.strengthMonth} · 有氧 ${workout.aerobicMonth}`;
+    $('kpiFitFootLeft').textContent = `力量 ${workout.strengthMonth} · 有氧 ${workout.aerobicMonth}`;
     $('kpiFitFootRight').textContent =
       workout.distanceMonthKm > 0 ? `${workout.distanceMonthKm} km` : `${snap.range} ${workout.rangeSessionsCount}练`;
 
@@ -351,7 +339,7 @@
         : '';
     $('kpiFinSub').textContent = `今日 ¥${formatMoney(finance.todaySpent)} · 日均 ¥${formatMoney(finance.dailyAvgMonth)}${momStr}`;
     $('barFin').style.width = `${Math.min(100, finance.budgetUsedPct)}%`;
-    $('kpiFinFootLeft').textContent = `${finance.hasExplicitBudget ? '月度预算' : '参考预算'} ¥${formatMoney(finance.budget)}`;
+    $('kpiFinFootLeft').textContent = `${finance.hasExplicitBudget ? '月预算' : '参考预算'} ¥${formatMoney(finance.budget)}`;
     $('kpiFinFootRight').textContent = `本月 ${finance.monthCount} 笔`;
 
     // KPI 3: Todo
@@ -364,36 +352,28 @@
       todoBadge.textContent = `完成率 ${todo.overallCompletionPct}%`;
       todoBadge.className = 'kpi-badge badge-todo';
     }
-    $('kpiTodoSub').textContent = `本周已完成 ${todo.weekDoneCount} 项 · 置顶焦点 ${todo.pinnedCount} 项`;
+    $('kpiTodoSub').textContent = `本周完成 ${todo.weekDoneCount} 项 · 置顶 ${todo.pinnedCount} 项`;
     $('barTodo').style.width = `${Math.min(100, todo.overallCompletionPct)}%`;
     $('kpiTodoFootLeft').textContent = `今日到期 ${todo.dueTodayCount} 项`;
     $('kpiTodoFootRight').textContent = `已归档 ${todo.completedCount} 项`;
 
-    // 365-Day Heatmap
     renderHeatmap(snap.heatmap, pulse);
-
-    // Focus Queue (AnimatedList)
     renderFocusQueue(todo.focusQueue);
-
-    // Multi-mode SVG Chart
     renderChart();
-
-    // Latest AI Review Box
     renderHomeReviewBox(snap.latestReview);
   }
 
   // ---------- 365-Day Heatmap ----------
   function renderHeatmap(days, pulse) {
-    $('hmSummaryBadge').textContent = `年度活跃 ${pulse.activeDaysYear} 天 · 最长连胜 ${pulse.bestStreak} 天`;
+    $('hmSummaryBadge').textContent = `活跃 ${pulse.activeDaysYear} 天 · 连胜 ${pulse.bestStreak} 天`;
     const grid = $('heatmapGrid');
     if (!Array.isArray(days) || days.length === 0) {
       grid.innerHTML = '';
       return;
     }
 
-    // Align first day to Monday row (0..6)
     const [y0, m0, d0] = days[0].date.split('-').map(Number);
-    const firstDow = (new Date(y0, m0 - 1, d0).getDay() + 6) % 7; // Mon=0 .. Sun=6
+    const firstDow = (new Date(y0, m0 - 1, d0).getDay() + 6) % 7;
     const cellsHtml = [];
     for (let pad = 0; pad < firstDow; pad++) {
       cellsHtml.push('<span style="width:12px;height:12px"></span>');
@@ -404,72 +384,80 @@
     });
     grid.innerHTML = cellsHtml.join('');
 
-    // Auto-scroll to latest weeks on mobile/narrow viewports
     const scroller = $('heatmapScroll');
     requestAnimationFrame(() => {
       scroller.scrollLeft = scroller.scrollWidth;
     });
   }
 
-  // Heatmap Tooltip Delegation
   const tooltipEl = $('hmTooltip');
-  $('heatmapGrid').addEventListener('pointerover', (e) => {
-    const cell = e.target.closest('.hm-cell[data-hmidx]');
+  function showHeatmapTip(cell, clientX, clientY) {
     if (!cell || !state.snapshot) return;
     const item = state.snapshot.heatmap[Number(cell.dataset.hmidx)];
     if (!item) return;
 
-    const lines = [`<div class="mono" style="font-weight:700;margin-bottom:3px">${item.date} · 活力 Lv.${item.level}</div>`];
+    const lines = [`<div class="mono" style="font-weight:700;margin-bottom:3px">${item.date} · Lv.${item.level}</div>`];
     lines.push(
       item.workoutCount > 0
-        ? `<div style="color:var(--fit)">🏋️ ${escapeHtml(item.workoutSummary)} (${item.workoutMinutes} min)</div>`
-        : `<div style="color:var(--ink-3)">🏋️ 当日休息</div>`
+        ? `<div style="color:var(--fit)">🏋️ ${escapeHtml(item.workoutSummary)} (${item.workoutMinutes}m)</div>`
+        : `<div style="color:var(--ink-3)">🏋️ 休息日</div>`
     );
     lines.push(
       item.spent > 0
         ? `<div style="color:var(--fin)">🪙 支出 ¥${formatMoney(item.spent)}</div>`
-        : `<div style="color:var(--ink-3)">🪙 无消费记录</div>`
+        : `<div style="color:var(--ink-3)">🪙 无消费</div>`
     );
     lines.push(
       item.todosDone > 0
-        ? `<div style="color:var(--todo)">⚡ 完成待办 ${item.todosDone} 项</div>`
-        : `<div style="color:var(--ink-3)">⚡ 完成待办 0 项</div>`
+        ? `<div style="color:var(--todo)">⚡ 完成 ${item.todosDone} 项</div>`
+        : `<div style="color:var(--ink-3)">⚡ 完成 0 项</div>`
     );
     tooltipEl.innerHTML = lines.join('');
     tooltipEl.classList.remove('hidden');
-  });
 
-  $('heatmapGrid').addEventListener('pointermove', (e) => {
-    if (tooltipEl.classList.contains('hidden')) return;
-    const x = Math.min(window.innerWidth - 250, Math.max(12, e.clientX + 14));
-    const y = Math.max(12, e.clientY - 96);
+    const x = Math.min(window.innerWidth - 235, Math.max(12, clientX - 80));
+    const y = Math.max(12, clientY - 104);
     tooltipEl.style.left = `${x}px`;
     tooltipEl.style.top = `${y}px`;
+  }
+
+  $('heatmapGrid').addEventListener('pointerover', (e) => {
+    const cell = e.target.closest('.hm-cell[data-hmidx]');
+    if (cell) showHeatmapTip(cell, e.clientX, e.clientY);
+  });
+
+  $('heatmapGrid').addEventListener('pointerdown', (e) => {
+    const cell = e.target.closest('.hm-cell[data-hmidx]');
+    if (cell) showHeatmapTip(cell, e.clientX, e.clientY);
   });
 
   $('heatmapGrid').addEventListener('pointerleave', () => {
     tooltipEl.classList.add('hidden');
   });
 
-  // ---------- Focus Queue (React Bits AnimatedList) ----------
+  document.addEventListener('scroll', () => {
+    tooltipEl.classList.add('hidden');
+  }, { passive: true });
+
+  // ---------- Focus Queue ----------
   function renderFocusQueue(queue) {
     const box = $('focusList');
     if (!Array.isArray(queue) || queue.length === 0) {
-      box.innerHTML = `<div style="padding:26px 12px;text-align:center;color:var(--ink-2);font-size:0.84rem">🎉 待办全部清空，享受当下轻盈时刻</div>`;
+      box.innerHTML = `<div style="padding:22px 10px;text-align:center;color:var(--ink-2);font-size:0.83rem">🎉 待办全部清空，享受当下轻盈时刻</div>`;
       return;
     }
     box.innerHTML = queue
       .slice(0, 6)
       .map((item, idx) => {
         const badgeText = item.isOverdue
-          ? `逾期 · ${item.dueDate.slice(5)}`
+          ? `逾期 ${item.dueDate.slice(5)}`
           : item.isDueToday
-            ? '今日到期'
+            ? '今日'
             : item.pinned
-              ? '📌 置顶'
-              : `${item.tagEmoji} ${item.tagName}`;
+              ? '置顶'
+              : item.tagName;
         return `
-          <div class="rb-list-item" style="animation-delay:${idx * 45}ms">
+          <div class="rb-list-item" style="animation-delay:${idx * 35}ms">
             <div class="todo-left">
               <span class="todo-ring ${item.isOverdue ? 'overdue' : ''}"></span>
               <span class="todo-text" title="${escapeHtml(item.text)}">${escapeHtml(item.text)}</span>
@@ -481,12 +469,16 @@
       .join('');
   }
 
-  // ---------- Multi-Mode SVG Chart Studio ----------
+  // ---------- Multi-Mode 1:1 Aspect-True SVG Chart Studio ----------
   function renderChart() {
     const snap = state.snapshot;
     if (!snap) return;
     const stage = $('chartStage');
     const caption = $('chartCaption');
+
+    // Measure actual pixel width of stage so SVG never distorts or overflows on iPhone!
+    const W = Math.max(240, Math.round(stage.clientWidth || 310));
+    const H = 196;
 
     if (state.chartMode === 'dual') {
       const series = snap.trends || [];
@@ -494,93 +486,78 @@
         stage.innerHTML = '';
         return;
       }
-      const W = 620;
-      const H = 195;
-      const padL = 36;
-      const padR = 16;
-      const padT = 16;
-      const padB = 26;
-      const plotW = W - padL - padR;
+      const padL = 38;
+      const padR = 14;
+      const padT = 14;
+      const padB = 24;
+      const plotW = Math.max(60, W - padL - padR);
       const plotH = H - padT - padB;
 
       const maxSpent = Math.max(50, ...series.map((d) => d.spent));
       const maxMin = Math.max(45, ...series.map((d) => d.workoutMinutes));
       const stepX = plotW / Math.max(1, series.length - 1);
-      const barW = Math.max(4, Math.min(16, (plotW / series.length) * 0.56));
+      const barW = Math.max(3.5, Math.min(14, (plotW / series.length) * 0.56));
 
-      // Workout bars + Finance smooth polyline
       const bars = [];
       const pts = [];
       series.forEach((d, idx) => {
         const cx = padL + (series.length === 1 ? plotW / 2 : idx * stepX);
         if (d.workoutMinutes > 0) {
-          const bh = Math.max(5, (d.workoutMinutes / maxMin) * plotH * 0.88);
+          const bh = Math.max(4, (d.workoutMinutes / maxMin) * plotH * 0.86);
           bars.push(
-            `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(padT + plotH - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="${Math.min(4, barW / 2)}" fill="url(#barFitGrad)" opacity="0.78"><title>${d.date} 训练 ${d.workoutMinutes} 分钟</title></rect>`
+            `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(padT + plotH - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="${Math.min(3.5, barW / 2)}" fill="var(--fit)" opacity="0.45"><title>${d.date} 训练 ${d.workoutMinutes} 分钟</title></rect>`
           );
         }
-        const sy = padT + plotH - (d.spent / maxSpent) * plotH * 0.9;
+        const sy = padT + plotH - (d.spent / maxSpent) * plotH * 0.88;
         pts.push([cx, sy, d]);
       });
 
       const linePath = pts
         .map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`)
         .join(' ');
-      const areaPath = `${linePath} L${pts[pts.length - 1][0].toFixed(1)},${padT + plotH} L${pts[0][0].toFixed(1)},${padT + plotH} Z`;
 
-      // X-axis sparse labels
-      const labelStep = Math.max(1, Math.floor(series.length / 6));
+      const tickCount = W < 360 ? 4 : 6;
+      const labelStep = Math.max(1, Math.floor(series.length / tickCount));
       const xLabels = series
         .map((d, idx) => {
-          if (idx !== series.length - 1 && idx % labelStep !== 0) return '';
+          if (idx !== 0 && idx !== series.length - 1 && idx % labelStep !== 0) return '';
+          if (idx !== series.length - 1 && series.length - 1 - idx < Math.ceil(labelStep * 0.6)) return '';
           const cx = padL + idx * stepX;
-          return `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--ink-3)" font-size="10.5" class="mono">${d.label}</text>`;
+          const anchor = idx === 0 ? 'start' : idx === series.length - 1 ? 'end' : 'middle';
+          return `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" fill="var(--ink-3)" font-size="10.5" class="mono">${d.label}</text>`;
         })
         .join('');
 
       stage.innerHTML = `
-        <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="barFitGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="var(--fit)" stop-opacity="0.9" />
-              <stop offset="100%" stop-color="var(--fit-2)" stop-opacity="0.22" />
-            </linearGradient>
-            <linearGradient id="areaFinGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="var(--fin)" stop-opacity="0.34" />
-              <stop offset="100%" stop-color="var(--fin)" stop-opacity="0.0" />
-            </linearGradient>
-          </defs>
+        <svg class="chart-svg" viewBox="0 0 ${W} ${H}">
           <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--glass-border)" stroke-dasharray="3 3" />
           <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - padR}" y2="${padT + plotH / 2}" stroke="var(--glass-border)" stroke-dasharray="3 3" />
           <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--glass-border)" />
-          <text x="2" y="${padT + 9}" fill="var(--fin)" font-size="10" class="mono">¥${Math.round(maxSpent)}</text>
-          <text x="2" y="${padT + plotH}" fill="var(--ink-3)" font-size="10" class="mono">¥0</text>
+          <text x="2" y="${padT + 9}" fill="var(--fin)" font-size="10.5" class="mono">¥${Math.round(maxSpent)}</text>
+          <text x="2" y="${padT + plotH}" fill="var(--ink-3)" font-size="10.5" class="mono">¥0</text>
           ${bars.join('')}
-          <path d="${areaPath}" fill="url(#areaFinGrad)" />
-          <path d="${linePath}" fill="none" stroke="var(--fin)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="${linePath}" fill="none" stroke="var(--fin)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
           ${xLabels}
         </svg>
       `;
       const rangeSum = series.reduce((s, d) => s + d.spent, 0);
       const rangeWorkoutDays = series.filter((d) => d.workoutMinutes > 0).length;
-      caption.innerHTML = `<span>🟡 折线：日消费（区间合计 ¥${formatMoney(rangeSum)}）</span><span>🟢 柱体：训练时长（区间打卡 ${rangeWorkoutDays} 天）</span>`;
+      caption.innerHTML = `<span>🟡 消费合计 ¥${formatMoney(rangeSum)}</span><span>🟢 训练打卡 ${rangeWorkoutDays} 天</span>`;
       return;
     }
 
     if (state.chartMode === 'weight') {
       const weights = snap.workout.weights || [];
       if (weights.length < 2) {
-        stage.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:0.85rem">暂无足够体重快照曲线数据</div>`;
+        stage.innerHTML = `<div style="height:196px;display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:0.84rem">暂无足够体重快照曲线数据</div>`;
         caption.innerHTML = '';
         return;
       }
-      const W = 620;
-      const H = 195;
-      const padL = 42;
-      const padR = 18;
-      const padT = 18;
-      const padB = 26;
-      const plotW = W - padL - padR;
+      const padL = 44;
+      const padR = 14;
+      const padT = 16;
+      const padB = 24;
+      const plotW = Math.max(60, W - padL - padR);
       const plotH = H - padT - padB;
       const vals = weights.map((w) => w.weight);
       const minW = Math.min(...vals) - 0.6;
@@ -594,32 +571,24 @@
         w,
       ]);
       const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
-      const areaD = `${pathD} L${pts[pts.length - 1][0].toFixed(1)},${padT + plotH} L${pts[0][0].toFixed(1)},${padT + plotH} Z`;
 
       const dots = pts
-        .filter((_, idx) => idx === 0 || idx === pts.length - 1 || idx % Math.ceil(pts.length / 8) === 0)
+        .filter((_, idx) => idx === 0 || idx === pts.length - 1 || idx % Math.ceil(pts.length / 7) === 0)
         .map(
           (p) =>
-            `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.6" fill="var(--todo)" stroke="var(--bg-base)" stroke-width="1.5"><title>${p[2].local_date}: ${p[2].weight} kg</title></circle>`
+            `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4" fill="var(--todo)" stroke="var(--bg-elevated)" stroke-width="1.5"><title>${p[2].local_date}: ${p[2].weight} kg</title></circle>`
         )
         .join('');
 
       stage.innerHTML = `
-        <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="areaWeightGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="var(--todo)" stop-opacity="0.34" />
-              <stop offset="100%" stop-color="var(--todo)" stop-opacity="0.0" />
-            </linearGradient>
-          </defs>
+        <svg class="chart-svg" viewBox="0 0 ${W} ${H}">
           <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--glass-border)" stroke-dasharray="3 3" />
           <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--glass-border)" />
-          <text x="2" y="${padT + 8}" fill="var(--ink-2)" font-size="10" class="mono">${maxW.toFixed(1)}kg</text>
-          <text x="2" y="${padT + plotH}" fill="var(--ink-3)" font-size="10" class="mono">${minW.toFixed(1)}kg</text>
-          <path d="${areaD}" fill="url(#areaWeightGrad)" />
-          <path d="${pathD}" fill="none" stroke="var(--todo)" stroke-width="2.5" stroke-linecap="round" />
+          <text x="2" y="${padT + 8}" fill="var(--ink-2)" font-size="10.5" class="mono">${maxW.toFixed(1)}</text>
+          <text x="2" y="${padT + plotH}" fill="var(--ink-3)" font-size="10.5" class="mono">${minW.toFixed(1)}</text>
+          <path d="${pathD}" fill="none" stroke="var(--todo)" stroke-width="2.3" stroke-linecap="round" />
           ${dots}
-          <text x="${padL}" y="${H - 6}" fill="var(--ink-3)" font-size="10.5" class="mono">${weights[0].local_date.slice(5)}</text>
+          <text x="${padL}" y="${H - 6}" text-anchor="start" fill="var(--ink-3)" font-size="10.5" class="mono">${weights[0].local_date.slice(5)}</text>
           <text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="var(--ink-3)" font-size="10.5" class="mono">${weights[weights.length - 1].local_date.slice(5)}</text>
         </svg>
       `;
@@ -627,26 +596,26 @@
       return;
     }
 
-    // Category bars view
+    // Category bars view (natural height, never clipped!)
     const cats = snap.finance.categories || [];
     if (cats.length === 0) {
-      stage.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:0.85rem">本月暂无分类消费数据</div>`;
+      stage.innerHTML = `<div style="height:196px;display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:0.84rem">本月暂无分类消费数据</div>`;
       caption.innerHTML = '';
       return;
     }
     stage.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:10px;justify-content:center;height:100%;padding:4px 0">
+      <div class="cat-bars-stack">
         ${cats
           .slice(0, 5)
           .map(
             (c) => `
           <div>
-            <div style="display:flex;justify-content:space-between;font-size:0.80rem;margin-bottom:4px">
-              <span>${c.emoji} ${escapeHtml(c.name)} <span style="color:var(--ink-3)">(${c.count}笔)</span></span>
-              <span class="tabular"><strong>¥${formatMoney(c.amount)}</strong> · ${c.pct}%</span>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:0.80rem;margin-bottom:5px">
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.emoji} ${escapeHtml(c.name)} <span style="color:var(--ink-3)">(${c.count}笔)</span></span>
+              <span class="tabular" style="white-space:nowrap;flex-shrink:0"><strong>¥${formatMoney(c.amount)}</strong> · ${c.pct}%</span>
             </div>
             <div class="progress-rail" style="height:6px;margin:0">
-              <div class="progress-fill" style="width:${Math.max(3, c.pct)}%;background:${c.color}"></div>
+              <div class="progress-fill" style="width:${Math.max(3, c.pct)}%;background-color:${c.color}"></div>
             </div>
           </div>
         `
@@ -654,7 +623,7 @@
           .join('')}
       </div>
     `;
-    caption.innerHTML = `<span>本月共覆盖 ${cats.length} 个消费分类</span><span>点击上方「随手记」卡片查看完整流水</span>`;
+    caption.innerHTML = `<span>共 ${cats.length} 个分类</span><span>点上方「随手记」查看流水</span>`;
   }
 
   // ---------- Home Review Preview ----------
@@ -663,18 +632,18 @@
     const meta = $('homeReviewMeta');
     if (!review) {
       box.innerHTML = `
-        <p style="color:var(--ink-2);margin-top:6px">
-          尚未生成首份周期复盘。点击右下角 <strong>「✨ 立即生成本周复盘」</strong>，系统将自动聚合健身、随手记与念记三域指标输出高光亮点与下周微调建议。
+        <p style="color:var(--ink-2);margin-top:4px">
+          尚未生成首份周期复盘。点击下方按钮即可汇总健身、随手记与念记三域指标输出高光亮点与下周建议。
         </p>
       `;
-      meta.textContent = '每周日 21:00 / 每月 1 日 09:00 自动归档';
+      meta.textContent = '每周日 21:00 自动归档';
       return;
     }
     box.innerHTML = renderMarkdownLite(review.markdown);
     meta.textContent = `${review.date} · ${review.engine}`;
   }
 
-  // ---------- Frosted Glass Drill-Down Drawer ----------
+  // ---------- Drill-Down Drawer / Bottom Sheet ----------
   function openDrawer(domain) {
     const snap = state.snapshot;
     if (!snap) return;
@@ -685,10 +654,10 @@
 
     if (domain === 'workout') {
       const w = snap.workout;
-      eyebrow.textContent = `FITNESS SANCTUARY · ${w.currentUser.normalized_username}`;
+      eyebrow.textContent = `FITNESS · ${w.currentUser.normalized_username}`;
       title.textContent = `${w.currentUser.display_name} 的训练档案`;
       jump.href = snap.links.workout;
-      jump.textContent = '去健身记录 ↗';
+      jump.textContent = '去健身 ↗';
 
       const maxSets = Math.max(1, ...(w.bodyParts || []).map((b) => b.sets_count));
       const partsHtml =
@@ -713,14 +682,14 @@
         .map(
           (s) => `
           <div class="rb-list-item" style="flex-direction:column;align-items:stretch;gap:5px">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <strong style="font-size:0.87rem">${escapeHtml(s.templateName)}</strong>
-              <span class="mono" style="font-size:0.74rem;color:var(--fit)">${s.date} · ${s.minutes}m</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong style="font-size:0.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(s.templateName)}</strong>
+              <span class="mono" style="font-size:0.73rem;color:var(--fit);flex-shrink:0">${s.date} · ${s.minutes}m</span>
             </div>
             <div style="font-size:0.76rem;color:var(--ink-2)">
-              ${s.type === 'AEROBIC' ? `🏃 有氧 ${s.distanceKm > 0 ? `${s.distanceKm} km` : ''}` : `🏋️ ${s.exerciseCount} 动作 · ${s.workingSets} 正式组 · 容量 ${formatMoney(s.volumeKg)} kg`}
+              ${s.type === 'AEROBIC' ? `🏃 有氧 ${s.distanceKm > 0 ? `${s.distanceKm} km` : ''}` : `🏋️ ${s.exerciseCount} 动作 · ${s.workingSets} 组 · 容量 ${formatMoney(s.volumeKg)} kg`}
             </div>
-            ${s.exercises.length > 0 ? `<div style="font-size:0.73rem;color:var(--ink-3)">${s.exercises.map(escapeHtml).join(' / ')}</div>` : ''}
+            ${s.exercises.length > 0 ? `<div style="font-size:0.73rem;color:var(--ink-3);overflow-wrap:anywhere">${s.exercises.map(escapeHtml).join(' / ')}</div>` : ''}
           </div>
         `
         )
@@ -738,7 +707,7 @@
       `;
     } else if (domain === 'finance') {
       const f = snap.finance;
-      eyebrow.textContent = `SUISHOUJI LEDGER · ${f.monthPrefix}`;
+      eyebrow.textContent = `SUISHOUJI · ${f.monthPrefix}`;
       title.textContent = `本月消费 ¥${formatMoney(f.monthSpent)}`;
       jump.href = snap.links.finance;
       jump.textContent = '去随手记 ↗';
@@ -748,7 +717,7 @@
           (c) => `
           <div class="rb-list-item">
             <span>${c.emoji} ${escapeHtml(c.name)} <span style="color:var(--ink-3);font-size:0.75rem">(${c.count}笔)</span></span>
-            <strong class="tabular">¥${formatMoney(c.amount)} <span style="color:var(--ink-2);font-weight:500">(${c.pct}%)</span></strong>
+            <strong class="tabular" style="white-space:nowrap">¥${formatMoney(c.amount)} <span style="color:var(--ink-2);font-weight:500">(${c.pct}%)</span></strong>
           </div>
         `
         )
@@ -758,11 +727,11 @@
         .map(
           (e) => `
           <div class="rb-list-item">
-            <div style="min-width:0">
-              <div style="font-size:0.86rem;font-weight:560">${e.emoji} ${escapeHtml(e.name)}</div>
+            <div style="min-width:0;flex:1">
+              <div style="font-size:0.85rem;font-weight:560;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.emoji} ${escapeHtml(e.name)}</div>
               <div class="mono" style="font-size:0.72rem;color:var(--ink-3)">${e.date} · ${escapeHtml(e.categoryName)}</div>
             </div>
-            <strong class="tabular" style="color:var(--fin)">-¥${formatMoney(e.price)}</strong>
+            <strong class="tabular" style="color:var(--fin);flex-shrink:0">-¥${formatMoney(e.price)}</strong>
           </div>
         `
         )
@@ -780,10 +749,10 @@
       `;
     } else if (domain === 'todo') {
       const t = snap.todo;
-      eyebrow.textContent = `NIANJI FOCUS QUEUE`;
-      title.textContent = `待处理 ${t.pendingCount} 项 · 完成率 ${t.overallCompletionPct}%`;
+      eyebrow.textContent = `NIANJI FOCUS`;
+      title.textContent = `待办 ${t.pendingCount} 项 · 完成 ${t.overallCompletionPct}%`;
       jump.href = snap.links.todo;
-      jump.textContent = '去念记操作 ↗';
+      jump.textContent = '去念记 ↗';
 
       const tagsHtml = t.tags
         .map(
@@ -796,8 +765,8 @@
         .map(
           (i) => `
           <div class="rb-list-item">
-            <div style="min-width:0">
-              <div style="font-size:0.86rem;font-weight:560">${i.pinned ? '📌 ' : ''}${escapeHtml(i.text)}</div>
+            <div style="min-width:0;flex:1">
+              <div style="font-size:0.85rem;font-weight:560;overflow-wrap:anywhere">${i.pinned ? '📌 ' : ''}${escapeHtml(i.text)}</div>
               <div style="font-size:0.73rem;color:var(--ink-3)">${i.tagEmoji} ${escapeHtml(i.tagName)}${i.dueDate ? ` · 截止 ${i.dueDate}` : ''}</div>
             </div>
             ${i.isOverdue ? '<span class="todo-pill overdue">逾期</span>' : i.isDueToday ? '<span class="todo-pill">今日</span>' : ''}
@@ -832,7 +801,7 @@
     setTimeout(() => {
       $('drawerBackdrop').classList.add('hidden');
       $('drawerSheet').classList.add('hidden');
-    }, 320);
+    }, 300);
   }
 
   $('drawerBackdrop').addEventListener('click', closeDrawer);
@@ -852,7 +821,7 @@
     btn.addEventListener('click', () => openDrawer(btn.dataset.drawerOpen));
   });
 
-  // ---------- Tab Navigation (Overview / Reviews / WebPush) ----------
+  // ---------- Tab Navigation ----------
   function switchTab(tab) {
     state.activeTab = tab;
     $('viewOverview').classList.toggle('hidden', tab !== 'overview');
@@ -863,6 +832,12 @@
       b.classList.toggle('active', b.dataset.nav === tab);
     });
 
+    if (tab === 'overview' && state.snapshot) {
+      requestAnimationFrame(() => {
+        window.ReactBits.syncPillNav($('chartModeNav'));
+        renderChart();
+      });
+    }
     if (tab === 'reviews') loadReviewsList();
     if (tab === 'push') refreshPushUi();
   }
@@ -873,7 +848,7 @@
 
   $('openReviewsTabBtn').addEventListener('click', () => switchTab('reviews'));
 
-  // ---------- Range & Chart Mode PillNavs ----------
+  // ---------- PillNavs & Resize Re-layout ----------
   document.querySelectorAll('#rangePillNav .rb-pill-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (state.range === btn.dataset.range) return;
@@ -897,11 +872,16 @@
     });
   });
 
+  let resizeRaf = 0;
   window.addEventListener('resize', () => {
-    window.ReactBits.syncPillNav($('rangePillNav'));
-    window.ReactBits.syncPillNav($('chartModeNav'));
-    window.ReactBits.syncPillNav($('userPillNav'));
-  });
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => {
+      window.ReactBits.syncPillNav($('rangePillNav'));
+      window.ReactBits.syncPillNav($('chartModeNav'));
+      window.ReactBits.syncPillNav($('userPillNav'));
+      if (state.snapshot && state.activeTab === 'overview') renderChart();
+    });
+  }, { passive: true });
 
   $('refreshBtn').addEventListener('click', () => {
     loadDashboard(true);
@@ -915,19 +895,19 @@
       state.reviews = data.reviews || [];
       const box = $('reviewsTimeline');
       if (state.reviews.length === 0) {
-        box.innerHTML = `<div class="rb-bento-card bento-pad" style="text-align:center;color:var(--ink-2)">暂无历史复盘记录，点击上方按钮即可立即生成第一份周期报告。</div>`;
+        box.innerHTML = `<div class="rb-bento-card bento-pad" style="text-align:center;color:var(--ink-2)">暂无历史复盘记录，点击上方按钮即可生成第一份周期报告。</div>`;
         return;
       }
       box.innerHTML = state.reviews
         .map(
           (r) => `
           <article class="rb-bento-card bento-pad">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
-              <div>
-                <span class="kpi-badge ${r.kind === 'monthly' ? 'badge-fin' : 'badge-todo'}" style="margin-right:8px">${r.kind === 'monthly' ? '月报' : '周报'}</span>
-                <strong style="font-size:1.05rem">${escapeHtml(r.title)}</strong>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="kpi-badge ${r.kind === 'monthly' ? 'badge-fin' : 'badge-todo'}">${r.kind === 'monthly' ? '月报' : '周报'}</span>
+                <strong style="font-size:1.0rem">${escapeHtml(r.title)}</strong>
               </div>
-              <span class="mono" style="font-size:0.74rem;color:var(--ink-3)">脉搏 ${r.pulseScore} 分 · ${escapeHtml(r.engine)}</span>
+              <span class="mono" style="font-size:0.73rem;color:var(--ink-3)">脉搏 ${r.pulseScore} 分 · ${escapeHtml(r.engine)}</span>
             </div>
             <div class="review-prose">${renderMarkdownLite(r.markdown)}</div>
           </article>
@@ -942,13 +922,13 @@
   async function triggerGenerateReview(kind, btnEl) {
     const origText = btnEl.textContent;
     btnEl.disabled = true;
-    btnEl.textContent = '⏳ 正在汇总三源数据生成…';
+    btnEl.textContent = '⏳ 生成中…';
     try {
       const res = await apiFetch('/api/reviews/generate', {
         method: 'POST',
         body: { kind, user: state.user },
       });
-      showToast('✨ 新复盘报告已生成并归档');
+      showToast('✨ 新复盘报告已生成');
       if (state.snapshot && res.review) {
         state.snapshot.latestReview = res.review;
         renderHomeReviewBox(res.review);
@@ -968,7 +948,7 @@
   $('genWeeklyBtn').addEventListener('click', (e) => triggerGenerateReview('weekly', e.currentTarget));
   $('genMonthlyBtn').addEventListener('click', (e) => triggerGenerateReview('monthly', e.currentTarget));
 
-  // ---------- Native PWA WebPush Subscription & Controls ----------
+  // ---------- Native PWA WebPush ----------
   function urlBase64ToUint8Array(base64String) {
     const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
     const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -1009,8 +989,8 @@
 
       const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
       if (!supported) {
-        $('pushStatusTitle').textContent = '当前浏览器环境不支持 WebPush';
-        $('pushStatusDesc').textContent = '在 iPhone 上请先用 Safari「分享 → 添加到主屏幕」，从主屏幕图标打开即可启用原生系统通知。';
+        $('pushStatusTitle').textContent = '当前环境需先添加到主屏幕';
+        $('pushStatusDesc').textContent = '在 iPhone Safari 点底部分享 →「添加到主屏幕」，从桌面图标打开即可启用原生系统通知。';
         $('togglePushSubBtn').disabled = true;
         return;
       }
@@ -1022,7 +1002,7 @@
 
       if (sub) {
         $('pushStatusTitle').textContent = '✅ 本设备已开启原生弹窗通知';
-        $('pushStatusDesc').textContent = '无需第三方通道，周报出炉与晚间脉搏小结将直接弹出系统消息。';
+        $('pushStatusDesc').textContent = '周报出炉与晚间脉搏小结将直接弹出系统消息。';
         $('togglePushSubBtn').textContent = '🔕 关闭本机弹窗通知';
       } else {
         $('pushStatusTitle').textContent = '本设备尚未开启弹窗通知';
@@ -1053,7 +1033,7 @@
 
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') {
-        showToast('需要在系统/浏览器设置中允许通知权限');
+        showToast('需要在系统设置中允许通知权限');
         return;
       }
 
@@ -1077,9 +1057,9 @@
     try {
       const res = await apiFetch('/api/push/test', { method: 'POST' });
       if (res.total === 0) {
-        showToast('请先点击左侧「开启本机弹窗通知」');
+        showToast('请先开启本机弹窗通知');
       } else {
-        showToast(`⚡ 已向 ${res.sent}/${res.total} 台订阅设备发出弹窗通知`);
+        showToast(`⚡ 已向 ${res.sent}/${res.total} 台设备发送弹窗通知`);
       }
     } catch (err) {
       showToast(err.message);

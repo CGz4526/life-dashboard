@@ -1,52 +1,46 @@
 /* ============================================================================
-   Aura Sanctuary · 极光琉璃个人生活总控台 (home.gtworkout.top)
-   2.5D Translucent Liquid Glass × Editorial Bento Design System
-   Powered by React Bits (Aurora, DotGrid, GlassSurface, MagicBento,
-   SpotlightCard, TiltedCard, GlareHover, StarBorder, BlurText, ShinyText,
-   GradientText, CountUp, AnimatedList, Dock, PillNav, ClickSpark)
+   Aura Sanctuary · 个人生活总控台 (home.gtworkout.top)
+   Pure Solid Canvas × Crisp iOS Mobile-First 2.5D Tactile Bento System
    ============================================================================ */
 
 :root {
   color-scheme: dark;
 
-  /* Deep Cosmos Obsidian Canvas */
-  --bg-base: #070a11;
-  --bg-elevated: #0d121d;
-  --glass-bg: rgba(17, 23, 36, 0.58);
-  --glass-bg-strong: rgba(19, 26, 42, 0.80);
-  --glass-bg-subtle: rgba(255, 255, 255, 0.038);
-  --glass-hover: rgba(28, 37, 56, 0.70);
+  /* Pure Solid Dark Background (Zero Gradients) */
+  --bg-base: #0b0d12;
+  --bg-elevated: #131720;
+  --glass-bg: rgba(20, 24, 34, 0.88);
+  --glass-bg-strong: rgba(22, 27, 38, 0.94);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.045);
+  --glass-hover: rgba(32, 39, 54, 0.92);
 
-  /* 2.5D Specular Rim & Hairline Borders */
-  --glass-border: rgba(255, 255, 255, 0.095);
-  --glass-border-strong: rgba(255, 255, 255, 0.17);
-  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 1px 0 0 rgba(255, 255, 255, 0.06);
-  --shadow-bento: 0 18px 44px -12px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.32);
-  --shadow-float: 0 24px 60px -10px rgba(0, 0, 0, 0.72), 0 4px 16px rgba(0, 0, 0, 0.45);
+  /* Crisp 2.5D Specular Rim & Hairline Borders */
+  --glass-border: rgba(255, 255, 255, 0.085);
+  --glass-border-strong: rgba(255, 255, 255, 0.15);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --shadow-bento: 0 8px 24px -8px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-float: 0 16px 40px -8px rgba(0, 0, 0, 0.65), 0 2px 10px rgba(0, 0, 0, 0.38);
 
   /* Crisp Luminous Ink */
-  --ink-1: #f4f7fb;
-  --ink-2: #9ba6ba;
-  --ink-3: #647087;
+  --ink-1: #f3f5f9;
+  --ink-2: #9ca6b8;
+  --ink-3: #687387;
 
-  /* Trinity Domain Accents (Echoing Icon B: Translucent Aura Rings) */
+  /* Trinity Domain Solid Accents */
   --fit: #34d399;
-  --fit-2: #06b6d4;
   --fit-soft: rgba(52, 211, 153, 0.14);
-  --fit-glow: rgba(52, 211, 153, 0.22);
+  --fit-glow: rgba(52, 211, 153, 0.12);
 
   --fin: #fbbf24;
-  --fin-2: #fb7185;
   --fin-soft: rgba(251, 191, 36, 0.14);
-  --fin-glow: rgba(251, 191, 36, 0.20);
+  --fin-glow: rgba(251, 191, 36, 0.12);
 
   --todo: #38bdf8;
-  --todo-2: #818cf8;
   --todo-soft: rgba(56, 189, 248, 0.14);
-  --todo-glow: rgba(56, 189, 248, 0.22);
+  --todo-glow: rgba(56, 189, 248, 0.12);
 
   --ai: #a78bfa;
-  --ai-soft: rgba(167, 139, 250, 0.15);
+  --ai-soft: rgba(167, 139, 250, 0.14);
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, 0.15);
 
@@ -58,9 +52,9 @@
   --hm-4: #34d399;
 
   /* Geometry & Motion */
-  --radius-xl: 24px;
-  --radius-lg: 18px;
-  --radius-md: 13px;
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
   --radius-pill: 999px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --spring: cubic-bezier(0.34, 1.42, 0.64, 1);
@@ -68,47 +62,44 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* ---------- Alabaster Frosted Light Mode (衔接念记 & 随手记浅色家族) ---------- */
+/* ---------- Pure Solid Light Mode (衔接念记 & 随手记 iOS 纯净浅色) ---------- */
 :root.light {
   color-scheme: light;
-  --bg-base: #f3f5fa;
+  --bg-base: #f2f4f7;
   --bg-elevated: #ffffff;
-  --glass-bg: rgba(255, 255, 255, 0.74);
-  --glass-bg-strong: rgba(255, 255, 255, 0.90);
-  --glass-bg-subtle: rgba(15, 23, 42, 0.038);
-  --glass-hover: rgba(255, 255, 255, 0.92);
+  --glass-bg: #ffffff;
+  --glass-bg-strong: rgba(255, 255, 255, 0.95);
+  --glass-bg-subtle: #f4f6fa;
+  --glass-hover: #eef2f7;
 
-  --glass-border: rgba(15, 23, 42, 0.08);
-  --glass-border-strong: rgba(15, 23, 42, 0.14);
-  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 1px 0 0 rgba(255, 255, 255, 0.65);
-  --shadow-bento: 0 10px 30px -10px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
-  --shadow-float: 0 20px 48px -12px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06);
+  --glass-border: rgba(15, 23, 42, 0.075);
+  --glass-border-strong: rgba(15, 23, 42, 0.13);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-bento: 0 4px 16px -4px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --shadow-float: 0 14px 34px -8px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.05);
 
-  --ink-1: #0f172a;
-  --ink-2: #475569;
-  --ink-3: #8692a6;
+  --ink-1: #111827;
+  --ink-2: #4b5563;
+  --ink-3: #8b95a5;
 
   --fit: #059669;
-  --fit-2: #0891b2;
   --fit-soft: rgba(5, 150, 105, 0.11);
-  --fit-glow: rgba(5, 150, 105, 0.14);
+  --fit-glow: rgba(5, 150, 105, 0.08);
 
   --fin: #d97706;
-  --fin-2: #e11d48;
   --fin-soft: rgba(217, 119, 6, 0.11);
-  --fin-glow: rgba(217, 119, 6, 0.14);
+  --fin-glow: rgba(217, 119, 6, 0.08);
 
   --todo: #2563eb;
-  --todo-2: #4f46e5;
   --todo-soft: rgba(37, 99, 235, 0.10);
-  --todo-glow: rgba(37, 99, 235, 0.14);
+  --todo-glow: rgba(37, 99, 235, 0.08);
 
   --ai: #7c3aed;
   --ai-soft: rgba(124, 58, 237, 0.11);
   --danger: #dc2626;
   --danger-soft: rgba(220, 38, 38, 0.10);
 
-  --hm-0: rgba(15, 23, 42, 0.055);
+  --hm-0: rgba(15, 23, 42, 0.06);
   --hm-1: rgba(37, 99, 235, 0.22);
   --hm-2: rgba(13, 148, 136, 0.42);
   --hm-3: rgba(16, 185, 129, 0.68);
@@ -126,11 +117,14 @@ html,
 body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 100%;
   min-height: 100%;
-  background: var(--bg-base);
+  background-color: var(--bg-base);
   color: var(--ink-1);
-  font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Avenir Next", "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
@@ -143,7 +137,7 @@ select {
 }
 
 input {
-  font-size: 16px; /* Prevents iOS Safari auto-zoom */
+  font-size: 16px; /* Prevents iOS Safari focus zoom */
 }
 
 .tabular {
@@ -158,39 +152,6 @@ input {
   display: none !important;
 }
 
-/* ---------- Ambient Background Layers (Aurora + DotGrid + Ambient Orbs) ---------- */
-.bg-stage {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.bg-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transition: opacity 0.6s ease;
-}
-
-.bg-vignette {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(80% 55% at 50% -8%, rgba(56, 189, 248, 0.12), transparent 68%),
-    radial-gradient(50% 45% at 88% 18%, rgba(251, 191, 36, 0.07), transparent 70%),
-    radial-gradient(55% 50% at 12% 24%, rgba(52, 211, 153, 0.09), transparent 70%);
-}
-
-:root.light .bg-vignette {
-  background:
-    radial-gradient(75% 50% at 50% -10%, rgba(56, 189, 248, 0.13), transparent 70%),
-    radial-gradient(45% 40% at 88% 12%, rgba(251, 191, 36, 0.10), transparent 70%),
-    radial-gradient(45% 45% at 10% 18%, rgba(16, 185, 129, 0.10), transparent 70%);
-}
-
 .rb-clickspark-canvas {
   position: fixed;
   inset: 0;
@@ -198,12 +159,12 @@ input {
   pointer-events: none;
 }
 
-/* ---------- React Bits Text Animations ---------- */
+/* ---------- React Bits Text Animations (iOS Safe Wrapping) ---------- */
 @keyframes rbBlurIn {
   0% {
     opacity: 0;
-    filter: blur(11px);
-    transform: translateY(9px);
+    filter: blur(8px);
+    transform: translateY(6px);
   }
   100% {
     opacity: 1;
@@ -213,188 +174,104 @@ input {
 }
 
 .rb-blur-unit {
-  display: inline-block;
-  white-space: pre;
+  display: inline;
   opacity: 0;
-  animation: rbBlurIn 0.68s var(--ease-out) forwards;
+  animation: rbBlurIn 0.55s var(--ease-out) forwards;
 }
 
-/* React Bits ShinyText */
 @keyframes rbShineSweep {
   0% { background-position: 180% center; }
   100% { background-position: -80% center; }
 }
 
 .rb-shiny-text {
-  background: linear-gradient(
-    110deg,
-    var(--ink-2) 32%,
-    var(--ink-1) 48%,
-    #7dd3fc 52%,
-    var(--ink-2) 68%
-  );
-  background-size: 240% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: rbShineSweep 5.5s linear infinite;
+  color: var(--ink-2);
 }
 
-/* React Bits GradientText */
-@keyframes rbGradFlow {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+@media (hover: hover) {
+  .rb-shiny-text {
+    background: linear-gradient(110deg, var(--ink-2) 35%, var(--ink-1) 50%, var(--ink-2) 65%);
+    background-size: 240% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: rbShineSweep 6s linear infinite;
+  }
 }
 
-.rb-gradient-text {
-  background: linear-gradient(125deg, #34d399 0%, #38bdf8 48%, #fbbf24 100%);
-  background-size: 200% 200%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: rbGradFlow 6s ease infinite;
+.rb-score-accent {
+  color: var(--ink-1);
 }
 
-:root.light .rb-gradient-text {
-  background: linear-gradient(125deg, #059669 0%, #2563eb 52%, #d97706 100%);
-  background-size: 200% 200%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* ---------- React Bits GlassSurface & MagicBento & SpotlightCard ---------- */
+/* ---------- Cards & Surfaces (iOS WebKit Strict Containment) ---------- */
 .rb-glass-surface {
-  background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  background-color: var(--glass-bg-strong);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-specular), var(--shadow-bento);
 }
 
 .rb-bento-card {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
   border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  background-color: var(--glass-bg);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-specular), var(--shadow-bento);
   overflow: hidden;
-  transition: transform 0.34s var(--ease-out), border-color 0.3s ease, box-shadow 0.34s var(--ease-out);
+  transition: transform 0.28s var(--ease-out), border-color 0.25s ease;
   --mx: -999px;
   --my: -999px;
-  --spot-color: rgba(56, 189, 248, 0.13);
+  --spot-color: rgba(56, 189, 248, 0.10);
 }
 
-.rb-bento-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(
-    420px circle at var(--mx) var(--my),
-    var(--spot-color),
-    transparent 65%
-  );
-  pointer-events: none;
-  z-index: 0;
-  transition: opacity 0.3s ease;
-}
+@media (hover: hover) and (pointer: fine) {
+  .rb-bento-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(380px circle at var(--mx) var(--my), var(--spot-color), transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+  }
 
-/* Edge border glow tracking cursor */
-.rb-bento-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: radial-gradient(
-    280px circle at var(--mx) var(--my),
-    rgba(255, 255, 255, 0.34),
-    transparent 65%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  z-index: 2;
-}
-
-:root.light .rb-bento-card::after {
-  background: radial-gradient(
-    260px circle at var(--mx) var(--my),
-    rgba(37, 99, 235, 0.28),
-    transparent 65%
-  );
+  .rb-bento-card.clickable:hover {
+    transform: translateY(-2px);
+    border-color: var(--glass-border-strong);
+  }
 }
 
 .rb-bento-card > * {
   position: relative;
   z-index: 1;
+  min-width: 0;
 }
 
 .rb-bento-card.clickable {
   cursor: pointer;
 }
 
-.rb-bento-card.clickable:hover {
-  transform: translateY(-2px);
-  border-color: var(--glass-border-strong);
-}
-
 .spot-fit { --spot-color: var(--fit-glow); }
 .spot-fin { --spot-color: var(--fin-glow); }
 .spot-todo { --spot-color: var(--todo-glow); }
-.spot-ai { --spot-color: rgba(167, 139, 250, 0.20); }
+.spot-ai { --spot-color: rgba(167, 139, 250, 0.12); }
 
-/* React Bits StarBorder (旋转流光星轨边框) */
-@keyframes rbStarSpin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
+/* Subtle Accent Border Card (replaces spinning conic gradient on mobile) */
 .rb-star-border {
-  position: relative;
+  border-color: var(--glass-border-strong);
 }
 
 .rb-star-ring {
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-  padding: 1.5px;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+  display: none;
 }
 
-.rb-star-ring::before {
-  content: "";
-  position: absolute;
-  inset: -120%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 65deg,
-    rgba(52, 211, 153, 0.75) 105deg,
-    rgba(56, 189, 248, 0.85) 140deg,
-    transparent 180deg,
-    transparent 245deg,
-    rgba(167, 139, 250, 0.80) 295deg,
-    rgba(251, 191, 36, 0.70) 325deg,
-    transparent 360deg
-  );
-  animation: rbStarSpin 9s linear infinite;
-}
-
-/* React Bits TiltedCard + GlareHover */
+/* TiltedCard + GlareHover (Desktop pointer only) */
 .rb-tilt-card {
   position: relative;
-  transition: transform 0.26s var(--ease-out), border-color 0.25s ease;
-  will-change: transform;
+  transition: transform 0.24s var(--ease-out), border-color 0.24s ease;
   --glare-x: 50%;
   --glare-y: 50%;
   --glare-opacity: 0;
@@ -407,106 +284,116 @@ input {
   pointer-events: none;
   opacity: var(--glare-opacity);
   transition: opacity 0.25s ease;
-  background: radial-gradient(
-    260px circle at var(--glare-x) var(--glare-y),
-    rgba(255, 255, 255, 0.17),
-    transparent 62%
-  );
+  background: radial-gradient(240px circle at var(--glare-x) var(--glare-y), rgba(255, 255, 255, 0.12), transparent 62%);
   z-index: 3;
 }
 
-/* React Bits AnimatedContent Stagger */
 @keyframes rbRiseFade {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.988);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 .rb-enter {
   opacity: 0;
-  animation: rbRiseFade 0.62s var(--ease-out) forwards;
+  animation: rbRiseFade 0.48s var(--ease-out) forwards;
 }
-.rb-d1 { animation-delay: 40ms; }
-.rb-d2 { animation-delay: 90ms; }
-.rb-d3 { animation-delay: 140ms; }
-.rb-d4 { animation-delay: 190ms; }
-.rb-d5 { animation-delay: 240ms; }
-.rb-d6 { animation-delay: 290ms; }
+.rb-d1 { animation-delay: 30ms; }
+.rb-d2 { animation-delay: 60ms; }
+.rb-d3 { animation-delay: 90ms; }
+.rb-d4 { animation-delay: 120ms; }
+.rb-d5 { animation-delay: 150ms; }
+.rb-d6 { animation-delay: 180ms; }
 
 /* ---------- Layout Shell ---------- */
 .app-shell {
   position: relative;
   z-index: 1;
-  max-width: 1260px;
+  width: 100%;
+  max-width: 1220px;
   margin: 0 auto;
-  padding: calc(16px + var(--safe-top)) 20px calc(112px + var(--safe-bottom));
+  padding: calc(14px + var(--safe-top)) 20px calc(108px + var(--safe-bottom));
 }
 
-/* ---------- Top Floating Glass Header ---------- */
+/* ---------- Top Header Bar ---------- */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 10px 16px;
-  border-radius: var(--radius-pill);
-  margin-bottom: 20px;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-xl);
+  margin-bottom: 16px;
   flex-wrap: wrap;
+}
+
+.topbar-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
 }
 
 .brand-cluster {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
+  min-width: 0;
 }
 
 .brand-icon {
   width: 38px;
   height: 38px;
-  border-radius: 11px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  flex-shrink: 0;
+  border: 1px solid var(--glass-border-strong);
   object-fit: cover;
 }
 
 .brand-meta {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
+  min-width: 0;
 }
 
 .brand-title-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .brand-name {
   font-size: 0.96rem;
   font-weight: 700;
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .live-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 2px 9px;
+  gap: 5px;
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
-  background: var(--fit-soft);
+  background-color: var(--fit-soft);
   color: var(--fit);
-  font-size: 0.70rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: 0.68rem;
+  font-weight: 650;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .live-pill.mock {
-  background: var(--fin-soft);
+  background-color: var(--fin-soft);
   color: var(--fin);
 }
 
@@ -514,20 +401,28 @@ input {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 8px currentColor;
+  background-color: currentColor;
+  flex-shrink: 0;
 }
 
 .brand-date {
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   color: var(--ink-2);
+  white-space: nowrap;
 }
 
 .topbar-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
+}
+
+.topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 /* React Bits PillNav */
@@ -537,8 +432,9 @@ input {
   align-items: center;
   padding: 3px;
   border-radius: var(--radius-pill);
-  background: var(--glass-bg-subtle);
+  background-color: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
+  max-width: 100%;
 }
 
 .rb-pill-indicator {
@@ -547,15 +443,14 @@ input {
   bottom: 3px;
   left: 0;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.13);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 8px rgba(0, 0, 0, 0.18);
-  transition: transform 0.34s var(--spring), width 0.34s var(--spring);
+  background-color: rgba(255, 255, 255, 0.12);
+  transition: transform 0.3s var(--spring), width 0.3s var(--spring);
   pointer-events: none;
 }
 
 :root.light .rb-pill-indicator {
-  background: #ffffff;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
+  background-color: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10);
 }
 
 .rb-pill-btn {
@@ -563,12 +458,13 @@ input {
   z-index: 1;
   border: none;
   background: transparent;
-  padding: 5px 12px;
+  padding: 5px 11px;
   border-radius: var(--radius-pill);
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   font-weight: 600;
   color: var(--ink-2);
   cursor: pointer;
+  white-space: nowrap;
   transition: color 0.2s ease;
 }
 
@@ -579,74 +475,80 @@ input {
 .icon-btn {
   width: 34px;
   height: 34px;
+  flex-shrink: 0;
   border-radius: 50%;
   border: 1px solid var(--glass-border);
-  background: var(--glass-bg-subtle);
+  background-color: var(--glass-bg-subtle);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s var(--spring);
+  transition: background-color 0.2s ease;
 }
 
 .icon-btn:hover {
-  background: var(--glass-hover);
-  transform: scale(1.06);
+  background-color: var(--glass-hover);
 }
 
-/* ---------- Hero Sanctuary Card (Greeting + 2.5D Aura Trinity Rings) ---------- */
+/* ---------- Hero Card (Greeting + 2.5D Aura Trinity Rings) ---------- */
 .hero-card {
-  padding: 26px 28px;
-  margin-bottom: 18px;
+  padding: 24px 26px;
+  margin-bottom: 16px;
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 22px;
   align-items: center;
 }
 
 .hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  margin-bottom: 10px;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
 }
 
 .hero-title {
   margin: 0 0 10px;
-  font-size: clamp(1.55rem, 2.7vw, 2.25rem);
+  font-size: clamp(1.32rem, 2.5vw, 2.05rem);
   font-weight: 760;
-  letter-spacing: -0.03em;
-  line-height: 1.22;
+  letter-spacing: -0.025em;
+  line-height: 1.28;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .hero-subtitle {
-  margin: 0 0 20px;
-  font-size: 0.94rem;
+  margin: 0 0 16px;
+  font-size: 0.89rem;
   color: var(--ink-2);
   line-height: 1.6;
-  max-width: 540px;
+  max-width: 560px;
+  overflow-wrap: anywhere;
 }
 
 .hero-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .stat-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 13px;
+  gap: 6px;
+  padding: 6px 11px;
   border-radius: var(--radius-pill);
-  background: var(--glass-bg-subtle);
+  background-color: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
-  font-size: 0.80rem;
+  font-size: 0.77rem;
   color: var(--ink-2);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .stat-chip strong {
@@ -654,18 +556,20 @@ input {
   font-weight: 700;
 }
 
-/* Signature Centerpiece: 2.5D Aura Trinity Rings */
+/* 2.5D Concentric Rings */
 .trinity-stage {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 22px;
+  gap: 18px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .trinity-ring-wrap {
   position: relative;
-  width: 176px;
-  height: 176px;
+  width: 164px;
+  height: 164px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -675,8 +579,8 @@ input {
 .trinity-svg {
   width: 100%;
   height: 100%;
+  display: block;
   transform: rotate(-90deg);
-  filter: drop-shadow(0 8px 22px rgba(56, 189, 248, 0.16));
 }
 
 .ring-track {
@@ -685,13 +589,13 @@ input {
 }
 
 :root.light .ring-track {
-  stroke: rgba(15, 23, 42, 0.07);
+  stroke: rgba(15, 23, 42, 0.075);
 }
 
 .ring-prog {
   fill: none;
   stroke-linecap: round;
-  transition: stroke-dashoffset 1.05s var(--ease-out);
+  transition: stroke-dashoffset 0.95s var(--ease-out);
 }
 
 .trinity-core {
@@ -705,18 +609,17 @@ input {
 }
 
 .trinity-score {
-  font-size: 2.05rem;
+  font-size: 1.75rem;
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 
 .trinity-label {
-  margin-top: 4px;
-  font-size: 0.68rem;
+  margin-top: 3px;
+  font-size: 0.64rem;
   font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--ink-2);
 }
 
@@ -724,15 +627,18 @@ input {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-width: 138px;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 165px;
 }
 
 .legend-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  font-size: 0.81rem;
+  gap: 8px;
+  font-size: 0.80rem;
+  white-space: nowrap;
 }
 
 .legend-left {
@@ -743,16 +649,23 @@ input {
 }
 
 .legend-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
-/* ---------- 12-Column Bento Grid ---------- */
+/* ---------- 12-Column Bento Grid (iOS Strict minmax(0, 1fr)) ---------- */
 .bento-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 16px;
+  gap: 14px;
+  width: 100%;
+}
+
+.bento-grid > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .col-4 { grid-column: span 4; }
@@ -763,15 +676,16 @@ input {
 .col-12 { grid-column: span 12; }
 
 .bento-pad {
-  padding: 22px;
+  padding: 20px;
 }
 
 .card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 14px;
+  min-width: 0;
 }
 
 .card-tag {
@@ -780,31 +694,37 @@ input {
   gap: 7px;
   font-size: 0.78rem;
   font-weight: 650;
-  letter-spacing: 0.02em;
   color: var(--ink-2);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .domain-pip {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
-.pip-fit { background: var(--fit); box-shadow: 0 0 10px var(--fit); }
-.pip-fin { background: var(--fin); box-shadow: 0 0 10px var(--fin); }
-.pip-todo { background: var(--todo); box-shadow: 0 0 10px var(--todo); }
-.pip-ai { background: var(--ai); box-shadow: 0 0 10px var(--ai); }
+.pip-fit { background-color: var(--fit); }
+.pip-fin { background-color: var(--fin); }
+.pip-todo { background-color: var(--todo); }
+.pip-ai { background-color: var(--ai); }
 
 .card-action-link {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--ink-2);
   text-decoration: none;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
-  background: var(--glass-bg-subtle);
+  background-color: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
-  transition: color 0.2s, border-color 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
 }
 
 .card-action-link:hover {
@@ -817,15 +737,16 @@ input {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
 }
 
 .kpi-big {
-  font-size: 2.05rem;
+  font-size: 1.92rem;
   font-weight: 780;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
 .kpi-badge {
@@ -834,50 +755,59 @@ input {
   gap: 4px;
   padding: 3px 9px;
   border-radius: var(--radius-pill);
-  font-size: 0.73rem;
+  font-size: 0.72rem;
   font-weight: 650;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.badge-fit { background: var(--fit-soft); color: var(--fit); }
-.badge-fin { background: var(--fin-soft); color: var(--fin); }
-.badge-todo { background: var(--todo-soft); color: var(--todo); }
-.badge-danger { background: var(--danger-soft); color: var(--danger); }
+.badge-fit { background-color: var(--fit-soft); color: var(--fit); }
+.badge-fin { background-color: var(--fin-soft); color: var(--fin); }
+.badge-todo { background-color: var(--todo-soft); color: var(--todo); }
+.badge-danger { background-color: var(--danger-soft); color: var(--danger); }
 
 .kpi-sub {
-  font-size: 0.82rem;
+  font-size: 0.81rem;
   color: var(--ink-2);
-  margin-bottom: 14px;
+  margin-bottom: 13px;
+  line-height: 1.45;
 }
 
 .progress-rail {
-  height: 7px;
+  height: 6px;
   border-radius: var(--radius-pill);
-  background: var(--glass-bg-subtle);
+  background-color: var(--glass-bg-subtle);
   overflow: hidden;
-  margin-bottom: 12px;
+  margin-bottom: 11px;
 }
 
 .progress-fill {
   height: 100%;
   border-radius: var(--radius-pill);
-  transition: width 0.9s var(--ease-out);
+  transition: width 0.85s var(--ease-out);
 }
 
-.fill-fit { background: linear-gradient(90deg, var(--fit), var(--fit-2)); }
-.fill-fin { background: linear-gradient(90deg, var(--fin), var(--fin-2)); }
-.fill-todo { background: linear-gradient(90deg, var(--todo), var(--todo-2)); }
+.fill-fit { background-color: var(--fit); }
+.fill-fin { background-color: var(--fin); }
+.fill-todo { background-color: var(--todo); }
 
 .kpi-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.76rem;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.75rem;
   color: var(--ink-3);
+  line-height: 1.45;
 }
 
 /* ---------- 365-Day Life Pulse Heatmap ---------- */
 .heatmap-scroll {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   padding-bottom: 6px;
   scrollbar-width: thin;
 }
@@ -889,67 +819,61 @@ input {
   grid-auto-columns: 12px;
   gap: 3.5px;
   width: max-content;
-  padding: 4px 2px;
+  padding: 2px;
 }
 
 .hm-cell {
   width: 12px;
   height: 12px;
-  border-radius: 3.5px;
-  background: var(--hm-0);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  border-radius: 3px;
+  background-color: var(--hm-0);
   cursor: pointer;
 }
 
-.hm-cell:hover {
-  transform: scale(1.38);
-  z-index: 4;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
-}
-
-.hm-l1 { background: var(--hm-1); }
-.hm-l2 { background: var(--hm-2); }
-.hm-l3 { background: var(--hm-3); }
-.hm-l4 { background: var(--hm-4); box-shadow: 0 0 6px rgba(52, 211, 153, 0.35); }
+.hm-l1 { background-color: var(--hm-1); }
+.hm-l2 { background-color: var(--hm-2); }
+.hm-l3 { background-color: var(--hm-3); }
+.hm-l4 { background-color: var(--hm-4); }
 
 .heatmap-footer {
-  margin-top: 12px;
+  margin-top: 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  font-size: 0.76rem;
+  gap: 8px 12px;
+  font-size: 0.74rem;
   color: var(--ink-2);
+  line-height: 1.45;
 }
 
 .hm-legend {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .hm-tooltip {
   position: fixed;
   z-index: 9000;
   pointer-events: none;
-  padding: 9px 12px;
-  border-radius: 12px;
-  font-size: 0.76rem;
+  padding: 8px 11px;
+  border-radius: 11px;
+  font-size: 0.75rem;
   line-height: 1.5;
-  max-width: 260px;
-  transition: opacity 0.14s ease;
+  max-width: 240px;
 }
 
-/* ---------- React Bits AnimatedList (Focus Queue & Stream Items) ---------- */
+/* ---------- Lists (Focus Queue & Stream Items) ---------- */
 @keyframes rbListSlide {
   from {
     opacity: 0;
-    transform: translateX(-8px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0);
   }
 }
 
@@ -957,6 +881,7 @@ input {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .rb-list-item {
@@ -966,28 +891,23 @@ input {
   gap: 10px;
   padding: 10px 12px;
   border-radius: var(--radius-md);
-  background: var(--glass-bg-subtle);
+  background-color: var(--glass-bg-subtle);
   border: 1px solid transparent;
-  animation: rbListSlide 0.38s var(--ease-out) backwards;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-out);
-}
-
-.rb-list-item:hover {
-  background: var(--glass-hover);
-  border-color: var(--glass-border);
-  transform: translateX(3px);
+  min-width: 0;
+  animation: rbListSlide 0.34s var(--ease-out) backwards;
 }
 
 .todo-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .todo-ring {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   border: 2px solid var(--todo);
   flex-shrink: 0;
@@ -995,68 +915,86 @@ input {
 
 .todo-ring.overdue {
   border-color: var(--danger);
-  box-shadow: 0 0 8px var(--danger-soft);
 }
 
 .todo-text {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 530;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .todo-pill {
   flex-shrink: 0;
+  white-space: nowrap;
   font-size: 0.70rem;
   padding: 2px 8px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.06);
+  background-color: rgba(255, 255, 255, 0.06);
   color: var(--ink-2);
 }
 
 :root.light .todo-pill {
-  background: rgba(15, 23, 42, 0.06);
+  background-color: rgba(15, 23, 42, 0.06);
 }
 
 .todo-pill.overdue {
-  background: var(--danger-soft);
+  background-color: var(--danger-soft);
   color: var(--danger);
   font-weight: 600;
 }
 
-/* ---------- SVG Dual Trend & Weight Chart ---------- */
+/* ---------- Chart Stage (Strict Containment, Zero Overflow) ---------- */
 .chart-stage {
   width: 100%;
-  height: 205px;
+  min-height: 196px;
   position: relative;
+  overflow: hidden;
 }
 
 .chart-svg {
   width: 100%;
-  height: 100%;
-  overflow: visible;
+  height: 196px;
+  display: block;
+  overflow: hidden;
+}
+
+.cat-bars-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 4px 0;
 }
 
 /* ---------- AI Review Markdown Preview ---------- */
 .review-prose {
-  font-size: 0.85rem;
-  line-height: 1.66;
+  font-size: 0.84rem;
+  line-height: 1.65;
   color: var(--ink-2);
+  overflow-wrap: anywhere;
 }
 
 .review-prose h3 {
-  font-size: 0.86rem;
+  font-size: 0.87rem;
   font-weight: 700;
   color: var(--ink-1);
-  margin: 12px 0 5px;
+  margin: 12px 0 4px;
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
 .review-prose h3:first-child {
-  margin-top: 2px;
+  margin-top: 0;
+}
+
+.review-prose h4 {
+  font-size: 0.81rem;
+  font-weight: 680;
+  color: var(--ink-1);
+  margin: 9px 0 3px;
 }
 
 .review-prose p,
@@ -1074,27 +1012,27 @@ input {
   color: var(--ink-1);
 }
 
-/* ---------- 2.5D App Launch Portals (TiltedCard + GlareHover) ---------- */
+/* ---------- 2.5D App Launch Portals ---------- */
 .portal-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 18px 20px;
+  gap: 12px;
+  padding: 16px 18px;
   text-decoration: none;
   color: inherit;
 }
 
 .portal-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--glass-border);
 }
 
 .portal-info {
@@ -1103,55 +1041,52 @@ input {
 }
 
 .portal-title {
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 700;
   margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .portal-domain {
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .portal-arrow {
-  font-size: 1rem;
+  font-size: 0.95rem;
   color: var(--ink-2);
-  transition: transform 0.22s var(--spring);
+  flex-shrink: 0;
 }
 
-.portal-card:hover .portal-arrow {
-  transform: translate(3px, -3px);
-  color: var(--ink-1);
-}
-
-/* ---------- Sub-Views (AI Reviews & Native WebPush Center) ---------- */
+/* ---------- Buttons & Preferences ---------- */
 .view-panel {
-  animation: rbRiseFade 0.42s var(--ease-out);
+  animation: rbRiseFade 0.36s var(--ease-out);
 }
 
 .btn-primary {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  gap: 6px;
   padding: 9px 16px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: linear-gradient(135deg, rgba(52, 211, 153, 0.88), rgba(14, 165, 233, 0.88));
-  color: #041019;
-  font-size: 0.83rem;
-  font-weight: 720;
+  border: none;
+  background-color: var(--fit);
+  color: #06130e;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
-  transition: transform 0.2s var(--spring), filter 0.2s ease;
 }
 
 :root.light .btn-primary {
+  background-color: #111827;
   color: #ffffff;
-  background: linear-gradient(135deg, #059669, #2563eb);
-}
-
-.btn-primary:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.07);
 }
 
 .btn-primary:disabled {
@@ -1162,27 +1097,28 @@ input {
 .btn-ghost {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 15px;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--glass-border-strong);
-  background: var(--glass-bg-subtle);
-  font-size: 0.82rem;
+  background-color: var(--glass-bg-subtle);
+  font-size: 0.80rem;
   font-weight: 620;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
-  transition: background 0.2s ease;
 }
 
 .btn-ghost:hover {
-  background: var(--glass-hover);
+  background-color: var(--glass-hover);
 }
 
-/* Toggle Switch */
 .pref-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   padding: 13px 0;
   border-bottom: 1px solid var(--glass-border);
 }
@@ -1208,8 +1144,8 @@ input {
   position: absolute;
   inset: 0;
   border-radius: var(--radius-pill);
-  background: rgba(148, 163, 184, 0.28);
-  transition: 0.25s ease;
+  background-color: rgba(148, 163, 184, 0.3);
+  transition: 0.22s ease;
   cursor: pointer;
 }
 
@@ -1221,36 +1157,37 @@ input {
   left: 3px;
   top: 3px;
   border-radius: 50%;
-  background: #ffffff;
-  transition: transform 0.25s var(--spring);
+  background-color: #ffffff;
+  transition: transform 0.22s var(--spring);
 }
 
 .switch input:checked + .switch-slider {
-  background: var(--fit);
+  background-color: var(--fit);
 }
 
 .switch input:checked + .switch-slider::before {
   transform: translateX(19px);
 }
 
-/* ---------- Floating macOS Glass Dock (React Bits Dock) ---------- */
+/* ---------- Floating Bottom Dock / iOS Native TabBar ---------- */
 .dock-wrap {
   position: fixed;
   left: 50%;
-  bottom: calc(16px + var(--safe-bottom));
+  bottom: calc(12px + var(--safe-bottom));
   transform: translateX(-50%);
   z-index: 100;
+  max-width: calc(100vw - 24px);
 }
 
 .rb-dock {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 12px;
+  padding: 7px 10px;
   border-radius: var(--radius-pill);
-  background: var(--glass-bg-strong);
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  background-color: var(--glass-bg-strong);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
   border: 1px solid var(--glass-border-strong);
   box-shadow: var(--glass-specular), var(--shadow-float);
 }
@@ -1263,47 +1200,45 @@ input {
   border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-size: 0.81rem;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.80rem;
   font-weight: 640;
   color: var(--ink-2);
+  white-space: nowrap;
   cursor: pointer;
-  transition: transform 0.18s var(--ease-out), background 0.2s ease, color 0.2s ease;
+  transition: transform 0.18s var(--ease-out), background-color 0.2s ease, color 0.2s ease;
   transform-origin: bottom center;
 }
 
 .rb-dock-item.active {
-  background: rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.12);
   color: var(--ink-1);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 :root.light .rb-dock-item.active {
-  background: rgba(37, 99, 235, 0.11);
+  background-color: rgba(37, 99, 235, 0.11);
   color: #1d4ed8;
 }
 
 .dock-dot {
   position: absolute;
-  top: 6px;
-  right: 8px;
+  top: 5px;
+  right: 7px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--fit);
-  box-shadow: 0 0 8px var(--fit);
+  background-color: var(--fit);
 }
 
-/* ---------- Frosted Glass Slide-Over / Bottom Sheet Drawer ---------- */
+/* ---------- Slide-Over / iOS Bottom Sheet Drawer ---------- */
 .drawer-backdrop {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(3, 6, 12, 0.55);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background-color: rgba(4, 6, 11, 0.62);
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.25s ease;
 }
 
 .drawer-backdrop.open {
@@ -1315,27 +1250,48 @@ input {
   top: 14px;
   right: 14px;
   bottom: 14px;
-  width: min(480px, calc(100vw - 28px));
+  width: min(460px, calc(100vw - 28px));
   z-index: 201;
-  border-radius: 26px;
-  padding: 24px;
+  border-radius: 24px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   transform: translateX(110%);
-  transition: transform 0.38s var(--ease-out);
+  transition: transform 0.34s var(--ease-out);
 }
 
 .drawer-sheet.open {
   transform: translateX(0);
 }
 
+.drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.drawer-head-left {
+  min-width: 0;
+  flex: 1;
+}
+
+.drawer-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .drawer-body {
   flex: 1;
   overflow-y: auto;
-  padding-right: 4px;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 2px;
 }
 
-/* ---------- Glass Lock Screen ---------- */
+/* ---------- Lock Screen & Toast ---------- */
 .lock-overlay {
   position: fixed;
   inset: 0;
@@ -1344,24 +1300,22 @@ input {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(5, 8, 15, 0.68);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background-color: var(--bg-base);
 }
 
 .lock-card {
-  width: min(390px, 100%);
-  padding: 32px 28px;
-  border-radius: 28px;
+  width: min(380px, 100%);
+  padding: 30px 24px;
+  border-radius: 24px;
   text-align: center;
 }
 
 .lock-input {
   width: 100%;
   padding: 12px 16px;
-  border-radius: 14px;
+  border-radius: 13px;
   border: 1px solid var(--glass-border-strong);
-  background: var(--glass-bg-subtle);
+  background-color: var(--glass-bg-subtle);
   margin: 16px 0 12px;
   outline: none;
   text-align: center;
@@ -1369,23 +1323,25 @@ input {
 
 .lock-input:focus {
   border-color: var(--todo);
-  box-shadow: 0 0 0 3px var(--todo-soft);
 }
 
-/* Toast */
 .toast-pill {
   position: fixed;
-  top: calc(18px + var(--safe-top));
+  top: calc(16px + var(--safe-top));
   left: 50%;
   transform: translateX(-50%) translateY(-20px);
   z-index: 9500;
-  padding: 9px 18px;
+  padding: 8px 16px;
   border-radius: var(--radius-pill);
-  font-size: 0.82rem;
+  font-size: 0.80rem;
   font-weight: 620;
+  max-width: calc(100vw - 32px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.28s var(--spring);
+  transition: opacity 0.22s ease, transform 0.25s var(--spring);
 }
 
 .toast-pill.show {
@@ -1393,13 +1349,13 @@ input {
   transform: translateX(-50%) translateY(0);
 }
 
-/* ---------- Responsive (Tablet & iPhone Standalone PWA) ---------- */
+/* ---------- Tablet & iOS Mobile Responsive Breakpoints ---------- */
 @media (max-width: 1024px) {
   .col-4 { grid-column: span 6; }
   .col-4.span-full-tablet { grid-column: span 12; }
   .col-8, .col-7, .col-5 { grid-column: span 12; }
   .hero-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .trinity-stage {
     justify-content: flex-start;
@@ -1408,40 +1364,165 @@ input {
 
 @media (max-width: 720px) {
   .app-shell {
-    padding: calc(12px + var(--safe-top)) 14px calc(98px + var(--safe-bottom));
+    padding: calc(10px + var(--safe-top)) 14px calc(96px + var(--safe-bottom));
   }
-  .col-4, .col-5, .col-6, .col-7, .col-8 {
-    grid-column: span 12;
+
+  .bento-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
-  .hero-card {
-    padding: 20px;
+
+  .col-4,
+  .col-4.span-full-tablet,
+  .col-5,
+  .col-6,
+  .col-7,
+  .col-8,
+  .col-12 {
+    grid-column: 1 / -1;
   }
-  .trinity-stage {
+
+  .bento-pad {
+    padding: 17px;
+  }
+
+  /* Compact 2-Row iOS Header Card (never stadium-clipped) */
+  .topbar {
+    border-radius: 18px;
+    padding: 12px 14px;
+    gap: 10px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .topbar-head-row {
+    width: 100%;
+  }
+
+  .topbar-controls {
     width: 100%;
     justify-content: space-between;
-    gap: 14px;
+    gap: 6px;
   }
+
+  .rb-pill-btn {
+    padding: 5px 10px;
+    font-size: 0.74rem;
+  }
+
+  .hero-card {
+    padding: 18px;
+    gap: 18px;
+  }
+
+  .hero-title {
+    font-size: 1.32rem;
+  }
+
+  .hero-subtitle {
+    font-size: 0.84rem;
+    margin-bottom: 14px;
+  }
+
+  .trinity-stage {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+
   .trinity-ring-wrap {
-    width: 146px;
-    height: 146px;
+    width: 138px;
+    height: 138px;
   }
-  .rb-dock-item span.dock-label {
-    font-size: 0.75rem;
+
+  .trinity-score {
+    font-size: 1.55rem;
   }
+
+  .trinity-legend {
+    max-width: none;
+  }
+
+  /* Chart header clean wrap on narrow phones */
+  .chart-card-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  /* iOS Native 6-Column Bottom TabBar (Zero overflow, horizontal 2-char labels!) */
+  .dock-wrap {
+    left: 12px;
+    right: 12px;
+    transform: none;
+    max-width: none;
+    bottom: calc(10px + var(--safe-bottom));
+  }
+
+  .rb-dock {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+    padding: 5px 6px;
+    border-radius: 20px;
+  }
+
   .rb-dock-item {
-    padding: 8px 11px;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 2px;
+    border-radius: 14px;
+    font-size: 0.98rem;
   }
+
+  .rb-dock-item .dock-label {
+    font-size: 0.66rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+
+  .dock-dot {
+    top: 4px;
+    right: 10px;
+  }
+
+  /* iOS Bottom Sheet Drawer */
   .drawer-sheet {
     top: auto;
     left: 0;
     right: 0;
     bottom: 0;
     width: 100%;
-    max-height: 86vh;
-    border-radius: 26px 26px 0 0;
+    max-height: 85vh;
+    padding: 18px 16px calc(20px + var(--safe-bottom));
+    border-radius: 22px 22px 0 0;
     transform: translateY(105%);
   }
+
   .drawer-sheet.open {
     transform: translateY(0);
+  }
+}
+
+/* Extra-small phones (iPhone SE / 320px width) */
+@media (max-width: 359px) {
+  .live-pill {
+    display: none;
+  }
+  .trinity-ring-wrap {
+    width: 116px;
+    height: 116px;
+  }
+  .trinity-score {
+    font-size: 1.32rem;
+  }
+  .trinity-stage {
+    gap: 12px;
+  }
+  .rb-pill-btn {
+    padding: 4px 8px;
+    font-size: 0.71rem;
   }
 }
